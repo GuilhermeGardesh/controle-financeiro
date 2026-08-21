@@ -17,20 +17,20 @@ export function SeletorMesAno() {
   }
 
   return (
-    <div className="flex items-center gap-3 rounded-lg border border-slate-700 bg-slate-800 px-3 py-2">
+    <div className="flex items-center gap-3 rounded-lg border border-border bg-surface px-3 py-2">
       <button
         onClick={irParaAnterior}
-        className="text-slate-400 hover:text-slate-100"
+        className="text-muted hover:text-foreground"
         aria-label="Mês anterior"
       >
         ‹
       </button>
-      <span className="min-w-[140px] text-center text-sm font-medium text-slate-100">
+      <span className="min-w-[140px] text-center text-sm font-medium text-foreground">
         {nomeMes(mes)} {ano}
       </span>
       <button
         onClick={irParaProximo}
-        className="text-slate-400 hover:text-slate-100"
+        className="text-muted hover:text-foreground"
         aria-label="Próximo mês"
       >
         ›

@@ -14,12 +14,12 @@ export function Modal({ aberto, onFechar, titulo, children }: ModalProps) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-4">
-      <div className="w-full max-w-md rounded-xl border border-slate-700 bg-slate-800 p-6 shadow-xl">
+      <div className="w-full max-w-md rounded-xl border border-border bg-surface p-6 shadow-xl">
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-slate-100">{titulo}</h2>
+          <h2 className="text-lg font-semibold text-foreground">{titulo}</h2>
           <button
             onClick={onFechar}
-            className="text-slate-400 hover:text-slate-100"
+            className="text-muted hover:text-foreground"
             aria-label="Fechar"
           >
             ✕

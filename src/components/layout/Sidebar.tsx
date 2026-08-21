@@ -63,16 +63,16 @@ export function Sidebar({ aberta, onFechar }: SidebarProps) {
 
   return (
     <aside
-      className={`fixed inset-y-0 left-0 z-40 flex w-64 shrink-0 -translate-x-full flex-col border-r border-slate-800 bg-slate-900 p-4 transition-transform duration-200 lg:static lg:translate-x-0 ${
+      className={`fixed inset-y-0 left-0 z-40 flex w-64 shrink-0 -translate-x-full flex-col border-r border-border bg-surface p-4 transition-transform duration-200 lg:static lg:translate-x-0 ${
         aberta ? 'translate-x-0' : ''
       }`}
     >
       <div className="mb-6 flex items-center justify-between px-2">
-        <h1 className="text-lg font-semibold text-slate-100">Controle Financeiro</h1>
+        <h1 className="text-lg font-semibold text-foreground">Controle Financeiro</h1>
         <button
           onClick={onFechar}
           aria-label="Fechar menu"
-          className="text-slate-400 hover:text-slate-100 lg:hidden"
+          className="text-muted hover:text-foreground lg:hidden"
         >
           ✕
         </button>
@@ -89,7 +89,7 @@ export function Sidebar({ aberta, onFechar }: SidebarProps) {
                 className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors ${
                   ativo
                     ? 'bg-blue-500/10 text-blue-400'
-                    : 'text-slate-400 hover:bg-slate-800 hover:text-slate-100'
+                    : 'text-muted hover:bg-surface-muted hover:text-foreground'
                 }`}
               >
                 <span>{item.icone}</span>
@@ -106,7 +106,7 @@ export function Sidebar({ aberta, onFechar }: SidebarProps) {
               <button
                 onClick={() => alternarGrupo(item.label)}
                 className={`flex items-center justify-between rounded-lg px-3 py-2 text-sm transition-colors ${
-                  algumAtivo ? 'text-slate-100' : 'text-slate-400 hover:bg-slate-800 hover:text-slate-100'
+                  algumAtivo ? 'text-foreground' : 'text-muted hover:bg-surface-muted hover:text-foreground'
                 }`}
               >
                 <span className="flex items-center gap-3">
@@ -117,7 +117,7 @@ export function Sidebar({ aberta, onFechar }: SidebarProps) {
               </button>
 
               {aberto && (
-                <div className="ml-4 mt-1 flex flex-col gap-1 border-l border-slate-800 pl-3">
+                <div className="ml-4 mt-1 flex flex-col gap-1 border-l border-border pl-3">
                   {item.itens.map((sub) => {
                     const ativo = pathname.startsWith(sub.href)
                     return (
@@ -128,7 +128,7 @@ export function Sidebar({ aberta, onFechar }: SidebarProps) {
                         className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors ${
                           ativo
                             ? 'bg-blue-500/10 text-blue-400'
-                            : 'text-slate-400 hover:bg-slate-800 hover:text-slate-100'
+                            : 'text-muted hover:bg-surface-muted hover:text-foreground'
                         }`}
                       >
                         <span>{sub.icone}</span>

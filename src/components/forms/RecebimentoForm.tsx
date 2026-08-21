@@ -31,40 +31,40 @@ export function RecebimentoForm({ onSubmit, onCancelar }: RecebimentoFormProps) 
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
       {erro && <p className="text-sm text-red-400">{erro}</p>}
       <div>
-        <label className="mb-1 block text-sm text-slate-400">Nome</label>
+        <label className="mb-1 block text-sm text-muted">Nome</label>
         <input
           value={nome}
           onChange={(e) => setNome(e.target.value)}
           required
-          className="w-full rounded-lg border border-slate-600 bg-slate-900 px-3 py-2 text-sm text-slate-100 focus:border-blue-500 focus:outline-none"
+          className="w-full rounded-lg border border-border bg-input px-3 py-2 text-sm text-foreground focus:border-blue-500 focus:outline-none"
         />
       </div>
       <div>
-        <label className="mb-1 block text-sm text-slate-400">Tipo de Entrada</label>
+        <label className="mb-1 block text-sm text-muted">Tipo de Entrada</label>
         <input
           value={tipoEntrada}
           onChange={(e) => setTipoEntrada(e.target.value)}
           required
           placeholder="Ex: Salário, Freelance..."
-          className="w-full rounded-lg border border-slate-600 bg-slate-900 px-3 py-2 text-sm text-slate-100 focus:border-blue-500 focus:outline-none"
+          className="w-full rounded-lg border border-border bg-input px-3 py-2 text-sm text-foreground focus:border-blue-500 focus:outline-none"
         />
       </div>
       <div>
-        <label className="mb-1 block text-sm text-slate-400">Valor (R$)</label>
+        <label className="mb-1 block text-sm text-muted">Valor (R$)</label>
         <input
           value={valor}
           onChange={(e) => setValor(e.target.value)}
           required
           inputMode="decimal"
           placeholder="0,00"
-          className="w-full rounded-lg border border-slate-600 bg-slate-900 px-3 py-2 text-sm text-slate-100 focus:border-blue-500 focus:outline-none"
+          className="w-full rounded-lg border border-border bg-input px-3 py-2 text-sm text-foreground focus:border-blue-500 focus:outline-none"
         />
       </div>
       <div className="mt-2 flex justify-end gap-3">
         <button
           type="button"
           onClick={onCancelar}
-          className="rounded-lg border border-slate-600 px-4 py-2 text-sm text-slate-200 hover:bg-slate-700"
+          className="rounded-lg border border-border px-4 py-2 text-sm text-foreground hover:bg-surface-muted"
         >
           Cancelar
         </button>

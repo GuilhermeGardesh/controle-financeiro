@@ -10,8 +10,8 @@ interface GraficoLinhaProps {
 
 export function GraficoLinha({ dados }: GraficoLinhaProps) {
   return (
-    <div className="rounded-xl border border-slate-800 bg-slate-800/50 p-4">
-      <h3 className="mb-4 text-sm font-medium text-slate-300">Evolução do Saldo</h3>
+    <div className="rounded-xl border border-border bg-surface-muted p-4">
+      <h3 className="mb-4 text-sm font-medium text-foreground">Evolução do Saldo</h3>
       <ResponsiveContainer width="100%" height={280}>
         <LineChart data={dados}>
           <CartesianGrid strokeDasharray="3 3" stroke="#334155" />

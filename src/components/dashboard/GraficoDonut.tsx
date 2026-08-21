@@ -13,15 +13,15 @@ export function GraficoDonut({ dados }: GraficoDonutProps) {
 
   if (dadosComValor.length === 0) {
     return (
-      <div className="flex h-72 items-center justify-center rounded-xl border border-slate-800 bg-slate-800/50 text-slate-500">
+      <div className="flex h-72 items-center justify-center rounded-xl border border-border bg-surface-muted text-muted">
         Sem dados para exibir
       </div>
     )
   }
 
   return (
-    <div className="rounded-xl border border-slate-800 bg-slate-800/50 p-4">
-      <h3 className="mb-4 text-sm font-medium text-slate-300">Distribuição por Tipo</h3>
+    <div className="rounded-xl border border-border bg-surface-muted p-4">
+      <h3 className="mb-4 text-sm font-medium text-foreground">Distribuição por Tipo</h3>
       <ResponsiveContainer width="100%" height={280}>
         <PieChart>
           <Pie

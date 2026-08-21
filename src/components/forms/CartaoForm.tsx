@@ -52,49 +52,49 @@ export function CartaoForm({ mesAtual, anoAtual, onSubmit, onCancelar }: CartaoF
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
       {erro && <p className="text-sm text-red-400">{erro}</p>}
       <div>
-        <label className="mb-1 block text-sm text-slate-400">Nome da compra</label>
+        <label className="mb-1 block text-sm text-muted">Nome da compra</label>
         <input
           value={nome}
           onChange={(e) => setNome(e.target.value)}
           required
-          className="w-full rounded-lg border border-slate-600 bg-slate-900 px-3 py-2 text-sm text-slate-100 focus:border-blue-500 focus:outline-none"
+          className="w-full rounded-lg border border-border bg-input px-3 py-2 text-sm text-foreground focus:border-blue-500 focus:outline-none"
         />
       </div>
       <div>
-        <label className="mb-1 block text-sm text-slate-400">Tipo de Gasto</label>
+        <label className="mb-1 block text-sm text-muted">Tipo de Gasto</label>
         <TipoGastoSelect value={tipoGastoId} onChange={setTipoGastoId} required />
       </div>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
-          <label className="mb-1 block text-sm text-slate-400">Valor da parcela (R$)</label>
+          <label className="mb-1 block text-sm text-muted">Valor da parcela (R$)</label>
           <input
             value={valorParcela}
             onChange={(e) => setValorParcela(e.target.value)}
             required
             inputMode="decimal"
             placeholder="0,00"
-            className="w-full rounded-lg border border-slate-600 bg-slate-900 px-3 py-2 text-sm text-slate-100 focus:border-blue-500 focus:outline-none"
+            className="w-full rounded-lg border border-border bg-input px-3 py-2 text-sm text-foreground focus:border-blue-500 focus:outline-none"
           />
         </div>
         <div>
-          <label className="mb-1 block text-sm text-slate-400">Qtd. parcelas</label>
+          <label className="mb-1 block text-sm text-muted">Qtd. parcelas</label>
           <input
             value={qtdParcelas}
             onChange={(e) => setQtdParcelas(e.target.value)}
             required
             type="number"
             min={1}
-            className="w-full rounded-lg border border-slate-600 bg-slate-900 px-3 py-2 text-sm text-slate-100 focus:border-blue-500 focus:outline-none"
+            className="w-full rounded-lg border border-border bg-input px-3 py-2 text-sm text-foreground focus:border-blue-500 focus:outline-none"
           />
         </div>
       </div>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
-          <label className="mb-1 block text-sm text-slate-400">Mês de início</label>
+          <label className="mb-1 block text-sm text-muted">Mês de início</label>
           <select
             value={mesInicio}
             onChange={(e) => setMesInicio(Number(e.target.value))}
-            className="w-full rounded-lg border border-slate-600 bg-slate-900 px-3 py-2 text-sm text-slate-100 focus:border-blue-500 focus:outline-none"
+            className="w-full rounded-lg border border-border bg-input px-3 py-2 text-sm text-foreground focus:border-blue-500 focus:outline-none"
           >
             {NOMES_MESES.map((nomeMes, i) => (
               <option key={nomeMes} value={i + 1}>
@@ -104,13 +104,13 @@ export function CartaoForm({ mesAtual, anoAtual, onSubmit, onCancelar }: CartaoF
           </select>
         </div>
         <div>
-          <label className="mb-1 block text-sm text-slate-400">Ano de início</label>
+          <label className="mb-1 block text-sm text-muted">Ano de início</label>
           <input
             value={anoInicio}
             onChange={(e) => setAnoInicio(Number(e.target.value))}
             required
             type="number"
-            className="w-full rounded-lg border border-slate-600 bg-slate-900 px-3 py-2 text-sm text-slate-100 focus:border-blue-500 focus:outline-none"
+            className="w-full rounded-lg border border-border bg-input px-3 py-2 text-sm text-foreground focus:border-blue-500 focus:outline-none"
           />
         </div>
       </div>
@@ -118,7 +118,7 @@ export function CartaoForm({ mesAtual, anoAtual, onSubmit, onCancelar }: CartaoF
         <button
           type="button"
           onClick={onCancelar}
-          className="rounded-lg border border-slate-600 px-4 py-2 text-sm text-slate-200 hover:bg-slate-700"
+          className="rounded-lg border border-border px-4 py-2 text-sm text-foreground hover:bg-surface-muted"
         >
           Cancelar
         </button>

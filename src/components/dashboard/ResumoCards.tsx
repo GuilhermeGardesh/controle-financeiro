@@ -20,13 +20,13 @@ export function ResumoCards({ recebimentos, gastosFixos, cartao, gastosGerais }:
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
       {cards.map((card) => (
-        <div key={card.label} className="rounded-xl border border-slate-800 bg-slate-800/50 p-4">
-          <p className="text-sm text-slate-400">{card.label}</p>
+        <div key={card.label} className="rounded-xl border border-border bg-surface-muted p-4">
+          <p className="text-sm text-muted">{card.label}</p>
           <p className={`mt-1 text-xl font-semibold ${card.cor}`}>{formatCurrency(card.valor)}</p>
         </div>
       ))}
-      <div className="rounded-xl border border-slate-800 bg-slate-800/50 p-4">
-        <p className="text-sm text-slate-400">Saldo do Mês</p>
+      <div className="rounded-xl border border-border bg-surface-muted p-4">
+        <p className="text-sm text-muted">Saldo do Mês</p>
         <p className={`mt-1 text-xl font-semibold ${saldo >= 0 ? 'text-green-400' : 'text-red-400'}`}>
           {formatCurrency(saldo)}
         </p>

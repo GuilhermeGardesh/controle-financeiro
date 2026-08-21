@@ -18,7 +18,7 @@ export function TipoGastoSelect({ value, onChange, required }: TipoGastoSelectPr
       onChange={(e) => onChange(e.target.value)}
       required={required}
       disabled={loading}
-      className="w-full rounded-lg border border-slate-600 bg-slate-900 px-3 py-2 text-sm text-slate-100 focus:border-blue-500 focus:outline-none"
+      className="w-full rounded-lg border border-border bg-input px-3 py-2 text-sm text-foreground focus:border-blue-500 focus:outline-none"
     >
       <option value="" disabled>
         {loading ? 'Carregando...' : 'Selecione um tipo'}

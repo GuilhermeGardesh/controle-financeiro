@@ -29,9 +29,9 @@ export default function RecebimentosPage() {
 
       {error && <p className="text-sm text-red-400">{error}</p>}
 
-      <div className="overflow-x-auto rounded-xl border border-slate-800">
+      <div className="overflow-x-auto rounded-xl border border-border">
         <table className="w-full text-sm">
-          <thead className="bg-slate-800 text-left text-slate-400">
+          <thead className="bg-surface text-left text-muted">
             <tr>
               <th className="px-4 py-3">Nome</th>
               <th className="px-4 py-3">Tipo de Entrada</th>
@@ -39,32 +39,32 @@ export default function RecebimentosPage() {
               <th className="px-4 py-3"></th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-800">
+          <tbody className="divide-y divide-border">
             {loading && (
               <tr>
-                <td colSpan={4} className="px-4 py-6 text-center text-slate-500">
+                <td colSpan={4} className="px-4 py-6 text-center text-muted">
                   Carregando...
                 </td>
               </tr>
             )}
             {!loading && recebimentos.length === 0 && (
               <tr>
-                <td colSpan={4} className="px-4 py-6 text-center text-slate-500">
+                <td colSpan={4} className="px-4 py-6 text-center text-muted">
                   Nenhum recebimento neste mês.
                 </td>
               </tr>
             )}
             {recebimentos.map((r) => (
-              <tr key={r.id} className="text-slate-200">
+              <tr key={r.id} className="text-foreground">
                 <td className="px-4 py-3">{r.nome}</td>
-                <td className="px-4 py-3 text-slate-400">{r.tipo_entrada}</td>
+                <td className="px-4 py-3 text-muted">{r.tipo_entrada}</td>
                 <td className="px-4 py-3 text-right font-medium text-green-400">
                   {formatCurrency(r.valor)}
                 </td>
                 <td className="px-4 py-3 text-right">
                   <button
                     onClick={() => setIdParaExcluir(r.id)}
-                    className="text-slate-500 hover:text-red-400"
+                    className="text-muted hover:text-red-400"
                   >
                     Excluir
                   </button>
@@ -72,9 +72,9 @@ export default function RecebimentosPage() {
               </tr>
             ))}
           </tbody>
-          <tfoot className="bg-slate-800/50">
+          <tfoot className="bg-surface-muted">
             <tr>
-              <td colSpan={2} className="px-4 py-3 font-medium text-slate-300">
+              <td colSpan={2} className="px-4 py-3 font-medium text-foreground">
                 Total
               </td>
               <td className="px-4 py-3 text-right font-semibold text-green-400">

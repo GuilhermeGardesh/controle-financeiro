@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { useTiposGasto } from '@/hooks/useTiposGasto'
+import { useMetasOrcamento } from '@/hooks/useMetasOrcamento'
 import { useToast } from '@/context/ToastContext'
 import { Modal } from '@/components/shared/Modal'
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog'
@@ -9,6 +10,7 @@ import { ConfirmDialog } from '@/components/shared/ConfirmDialog'
 export default function TiposGastoPage() {
   const { mostrar } = useToast()
   const { tipos, loading, error, criar, atualizar, excluir } = useTiposGasto()
+  const { metas, definirMeta } = useMetasOrcamento()
   const [modalAberto, setModalAberto] = useState(false)
   const [novoNome, setNovoNome] = useState('')
   const [novaCor, setNovaCor] = useState('#3b82f6')
@@ -64,40 +66,41 @@ export default function TiposGastoPage() {
 
       {error && <p className="text-sm text-red-400">{error}</p>}
 
-      <div className="overflow-x-auto rounded-xl border border-slate-800">
+      <div className="overflow-x-auto rounded-xl border border-border">
         <table className="w-full text-sm">
-          <thead className="bg-slate-800 text-left text-slate-400">
+          <thead className="bg-surface text-left text-muted">
             <tr>
               <th className="px-4 py-3">Ordem</th>
               <th className="px-4 py-3">Cor</th>
               <th className="px-4 py-3">Nome</th>
+              <th className="px-4 py-3">Meta Mensal</th>
               <th className="px-4 py-3">Status</th>
               <th className="px-4 py-3"></th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-800">
+          <tbody className="divide-y divide-border">
             {loading && (
               <tr>
-                <td colSpan={5} className="px-4 py-6 text-center text-slate-500">
+                <td colSpan={6} className="px-4 py-6 text-center text-muted">
                   Carregando...
                 </td>
               </tr>
             )}
             {tipos.map((tipo, index) => (
-              <tr key={tipo.id} className="text-slate-200">
+              <tr key={tipo.id} className="text-foreground">
                 <td className="px-4 py-3">
                   <div className="flex gap-1">
                     <button
                       onClick={() => moverOrdem(tipo.id, -1)}
                       disabled={index === 0}
-                      className="text-slate-500 hover:text-slate-100 disabled:opacity-30"
+                      className="text-muted hover:text-foreground disabled:opacity-30"
                     >
                       ↑
                     </button>
                     <button
                       onClick={() => moverOrdem(tipo.id, 1)}
                       disabled={index === tipos.length - 1}
-                      className="text-slate-500 hover:text-slate-100 disabled:opacity-30"
+                      className="text-muted hover:text-foreground disabled:opacity-30"
                     >
                       ↓
                     </button>
@@ -108,7 +111,7 @@ export default function TiposGastoPage() {
                     type="color"
                     value={tipo.cor}
                     onChange={(e) => atualizar(tipo.id, { cor: e.target.value })}
-                    className="h-6 w-6 cursor-pointer rounded border border-slate-600 bg-transparent"
+                    className="h-6 w-6 cursor-pointer rounded border border-border bg-transparent"
                   />
                 </td>
                 <td className="px-4 py-3">
@@ -117,7 +120,22 @@ export default function TiposGastoPage() {
                     onBlur={(e) => {
                       if (e.target.value !== tipo.nome) atualizar(tipo.id, { nome: e.target.value })
                     }}
-                    className="w-full rounded border border-transparent bg-transparent px-1 py-0.5 hover:border-slate-700 focus:border-blue-500 focus:outline-none"
+                    className="w-full rounded border border-transparent bg-transparent px-1 py-0.5 hover:border-border focus:border-blue-500 focus:outline-none"
+                  />
+                </td>
+                <td className="px-4 py-3">
+                  <input
+                    type="text"
+                    inputMode="decimal"
+                    placeholder="Sem meta"
+                    defaultValue={
+                      metas.find((m) => m.tipo_gasto_id === tipo.id)?.valor.toFixed(2).replace('.', ',') ?? ''
+                    }
+                    onBlur={(e) => {
+                      const valor = Number(e.target.value.replace(',', '.').trim() || 0)
+                      definirMeta(tipo.id, valor)
+                    }}
+                    className="w-28 rounded border border-border bg-input px-2 py-1 text-sm text-foreground focus:border-blue-500 focus:outline-none"
                   />
                 </td>
                 <td className="px-4 py-3">
@@ -126,7 +144,7 @@ export default function TiposGastoPage() {
                     className={`rounded-full px-2 py-1 text-xs ${
                       tipo.ativo
                         ? 'bg-green-500/10 text-green-400'
-                        : 'bg-slate-700 text-slate-400'
+                        : 'bg-surface-muted text-muted'
                     }`}
                   >
                     {tipo.ativo ? 'Ativo' : 'Inativo'}
@@ -138,7 +156,7 @@ export default function TiposGastoPage() {
                       setErroExclusao(null)
                       setIdParaExcluir(tipo.id)
                     }}
-                    className="text-slate-500 hover:text-red-400"
+                    className="text-muted hover:text-red-400"
                   >
                     Excluir
                   </button>
@@ -153,28 +171,28 @@ export default function TiposGastoPage() {
         <form onSubmit={handleCriar} className="flex flex-col gap-4">
           {erroForm && <p className="text-sm text-red-400">{erroForm}</p>}
           <div>
-            <label className="mb-1 block text-sm text-slate-400">Nome</label>
+            <label className="mb-1 block text-sm text-muted">Nome</label>
             <input
               value={novoNome}
               onChange={(e) => setNovoNome(e.target.value)}
               required
-              className="w-full rounded-lg border border-slate-600 bg-slate-900 px-3 py-2 text-sm text-slate-100 focus:border-blue-500 focus:outline-none"
+              className="w-full rounded-lg border border-border bg-input px-3 py-2 text-sm text-foreground focus:border-blue-500 focus:outline-none"
             />
           </div>
           <div>
-            <label className="mb-1 block text-sm text-slate-400">Cor</label>
+            <label className="mb-1 block text-sm text-muted">Cor</label>
             <input
               type="color"
               value={novaCor}
               onChange={(e) => setNovaCor(e.target.value)}
-              className="h-10 w-20 cursor-pointer rounded border border-slate-600 bg-transparent"
+              className="h-10 w-20 cursor-pointer rounded border border-border bg-transparent"
             />
           </div>
           <div className="mt-2 flex justify-end gap-3">
             <button
               type="button"
               onClick={() => setModalAberto(false)}
-              className="rounded-lg border border-slate-600 px-4 py-2 text-sm text-slate-200 hover:bg-slate-700"
+              className="rounded-lg border border-border px-4 py-2 text-sm text-foreground hover:bg-surface-muted"
             >
               Cancelar
             </button>

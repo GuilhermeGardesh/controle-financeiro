@@ -42,9 +42,9 @@ export default function CartaoPage() {
 
       {error && <p className="text-sm text-red-400">{error}</p>}
 
-      <div className="overflow-x-auto rounded-xl border border-slate-800">
+      <div className="overflow-x-auto rounded-xl border border-border">
         <table className="w-full text-sm">
-          <thead className="bg-slate-800 text-left text-slate-400">
+          <thead className="bg-surface text-left text-muted">
             <tr>
               <th className="px-4 py-3">Nome</th>
               <th className="px-4 py-3">Tipo</th>
@@ -53,23 +53,23 @@ export default function CartaoPage() {
               <th className="px-4 py-3"></th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-800">
+          <tbody className="divide-y divide-border">
             {loading && (
               <tr>
-                <td colSpan={5} className="px-4 py-6 text-center text-slate-500">
+                <td colSpan={5} className="px-4 py-6 text-center text-muted">
                   Carregando...
                 </td>
               </tr>
             )}
             {!loading && compras.length === 0 && (
               <tr>
-                <td colSpan={5} className="px-4 py-6 text-center text-slate-500">
+                <td colSpan={5} className="px-4 py-6 text-center text-muted">
                   Nenhuma compra ativa neste mês.
                 </td>
               </tr>
             )}
             {compras.map((c) => (
-              <tr key={c.id} className="text-slate-200">
+              <tr key={c.id} className="text-foreground">
                 <td className="px-4 py-3">{c.nome}</td>
                 <td className="px-4 py-3">
                   <span
@@ -82,8 +82,20 @@ export default function CartaoPage() {
                     {c.tipo_gasto?.nome}
                   </span>
                 </td>
-                <td className="px-4 py-3 text-slate-400">
-                  {c.parcelaAtual} de {c.qtd_parcelas}
+                <td className="px-4 py-3 text-muted">
+                  <span className="flex items-center gap-2">
+                    {c.parcelaAtual} de {c.qtd_parcelas}
+                    {c.qtd_parcelas - c.parcelaAtual === 0 && (
+                      <span className="rounded-full bg-red-500/10 px-2 py-0.5 text-xs font-medium text-red-400">
+                        Última parcela
+                      </span>
+                    )}
+                    {c.qtd_parcelas - c.parcelaAtual === 1 && (
+                      <span className="rounded-full bg-amber-500/10 px-2 py-0.5 text-xs font-medium text-amber-400">
+                        Penúltima parcela
+                      </span>
+                    )}
+                  </span>
                 </td>
                 <td className="px-4 py-3 text-right">
                   {editandoId === c.id ? (
@@ -93,7 +105,7 @@ export default function CartaoPage() {
                         value={valorEditado}
                         onChange={(e) => setValorEditado(e.target.value)}
                         onKeyDown={(e) => e.key === 'Enter' && salvarEdicao(c.id)}
-                        className="w-28 rounded border border-slate-600 bg-slate-900 px-2 py-1 text-right text-sm"
+                        className="w-28 rounded border border-border bg-input px-2 py-1 text-right text-sm"
                       />
                       <button
                         onClick={() => salvarEdicao(c.id)}
@@ -114,7 +126,7 @@ export default function CartaoPage() {
                 <td className="px-4 py-3 text-right">
                   <button
                     onClick={() => setIdParaExcluir(c.id)}
-                    className="text-slate-500 hover:text-red-400"
+                    className="text-muted hover:text-red-400"
                   >
                     Excluir
                   </button>
@@ -122,9 +134,9 @@ export default function CartaoPage() {
               </tr>
             ))}
           </tbody>
-          <tfoot className="bg-slate-800/50">
+          <tfoot className="bg-surface-muted">
             <tr>
-              <td colSpan={3} className="px-4 py-3 font-medium text-slate-300">
+              <td colSpan={3} className="px-4 py-3 font-medium text-foreground">
                 Total
               </td>
               <td className="px-4 py-3 text-right font-semibold text-amber-400">

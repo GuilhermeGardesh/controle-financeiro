@@ -42,9 +42,9 @@ export default function GastosFixosPage() {
 
       {error && <p className="text-sm text-red-400">{error}</p>}
 
-      <div className="overflow-x-auto rounded-xl border border-slate-800">
+      <div className="overflow-x-auto rounded-xl border border-border">
         <table className="w-full text-sm">
-          <thead className="bg-slate-800 text-left text-slate-400">
+          <thead className="bg-surface text-left text-muted">
             <tr>
               <th className="px-4 py-3">Nome</th>
               <th className="px-4 py-3">Tipo</th>
@@ -52,23 +52,23 @@ export default function GastosFixosPage() {
               <th className="px-4 py-3"></th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-800">
+          <tbody className="divide-y divide-border">
             {loading && (
               <tr>
-                <td colSpan={4} className="px-4 py-6 text-center text-slate-500">
+                <td colSpan={4} className="px-4 py-6 text-center text-muted">
                   Carregando...
                 </td>
               </tr>
             )}
             {!loading && gastos.length === 0 && (
               <tr>
-                <td colSpan={4} className="px-4 py-6 text-center text-slate-500">
+                <td colSpan={4} className="px-4 py-6 text-center text-muted">
                   Nenhum gasto fixo cadastrado.
                 </td>
               </tr>
             )}
             {gastos.map((g) => (
-              <tr key={g.id} className="text-slate-200">
+              <tr key={g.id} className="text-foreground">
                 <td className="px-4 py-3">{g.nome}</td>
                 <td className="px-4 py-3">
                   <span
@@ -89,7 +89,7 @@ export default function GastosFixosPage() {
                         value={valorEditado}
                         onChange={(e) => setValorEditado(e.target.value)}
                         onKeyDown={(e) => e.key === 'Enter' && salvarEdicao(g.id)}
-                        className="w-28 rounded border border-slate-600 bg-slate-900 px-2 py-1 text-right text-sm"
+                        className="w-28 rounded border border-border bg-input px-2 py-1 text-right text-sm"
                       />
                       <button
                         onClick={() => salvarEdicao(g.id)}
@@ -102,7 +102,7 @@ export default function GastosFixosPage() {
                     <button
                       onClick={() => iniciarEdicao(g.id, g.valor)}
                       className={`font-medium hover:underline ${
-                        g.herdado ? 'text-slate-500' : 'text-purple-400'
+                        g.herdado ? 'text-muted' : 'text-purple-400'
                       }`}
                       title={g.herdado ? 'Valor herdado do mês anterior — clique para editar' : undefined}
                     >
@@ -114,7 +114,7 @@ export default function GastosFixosPage() {
                 <td className="px-4 py-3 text-right">
                   <button
                     onClick={() => setIdParaDesativar(g.id)}
-                    className="text-slate-500 hover:text-red-400"
+                    className="text-muted hover:text-red-400"
                   >
                     Desativar
                   </button>
@@ -122,9 +122,9 @@ export default function GastosFixosPage() {
               </tr>
             ))}
           </tbody>
-          <tfoot className="bg-slate-800/50">
+          <tfoot className="bg-surface-muted">
             <tr>
-              <td colSpan={2} className="px-4 py-3 font-medium text-slate-300">
+              <td colSpan={2} className="px-4 py-3 font-medium text-foreground">
                 Total
               </td>
               <td className="px-4 py-3 text-right font-semibold text-purple-400">

@@ -13,13 +13,13 @@ export function ConfirmDialog({ aberto, titulo, mensagem, onConfirmar, onCancela
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 px-4">
-      <div className="w-full max-w-sm rounded-xl border border-slate-700 bg-slate-800 p-6 shadow-xl">
-        <h2 className="mb-2 text-lg font-semibold text-slate-100">{titulo}</h2>
-        <p className="mb-6 text-sm text-slate-400">{mensagem}</p>
+      <div className="w-full max-w-sm rounded-xl border border-border bg-surface p-6 shadow-xl">
+        <h2 className="mb-2 text-lg font-semibold text-foreground">{titulo}</h2>
+        <p className="mb-6 text-sm text-muted">{mensagem}</p>
         <div className="flex justify-end gap-3">
           <button
             onClick={onCancelar}
-            className="rounded-lg border border-slate-600 px-4 py-2 text-sm text-slate-200 hover:bg-slate-700"
+            className="rounded-lg border border-border px-4 py-2 text-sm text-foreground hover:bg-surface-muted"
           >
             Cancelar
           </button>
