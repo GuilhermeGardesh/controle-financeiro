@@ -1,8 +1,10 @@
 'use client'
 
 import { useState, FormEvent } from 'react'
+import * as yup from 'yup'
 import { TipoGastoSelect } from '@/components/shared/TipoGastoSelect'
 import { NOMES_MESES } from '@/lib/utils'
+import { cartaoSchema } from '@/lib/validationSchemas'
 
 interface CartaoFormProps {
   mesAtual: number
@@ -18,6 +20,10 @@ interface CartaoFormProps {
   onCancelar: () => void
 }
 
+type CamposErro = Partial<
+  Record<'nome' | 'tipoGastoId' | 'valorParcela' | 'qtdParcelas' | 'mesInicio' | 'anoInicio', string>
+>
+
 export function CartaoForm({ mesAtual, anoAtual, onSubmit, onCancelar }: CartaoFormProps) {
   const [nome, setNome] = useState('')
   const [tipoGastoId, setTipoGastoId] = useState('')
@@ -26,23 +32,44 @@ export function CartaoForm({ mesAtual, anoAtual, onSubmit, onCancelar }: CartaoF
   const [mesInicio, setMesInicio] = useState(mesAtual)
   const [anoInicio, setAnoInicio] = useState(anoAtual)
   const [enviando, setEnviando] = useState(false)
-  const [erro, setErro] = useState<string | null>(null)
+  const [erros, setErros] = useState<CamposErro>({})
+  const [erroGeral, setErroGeral] = useState<string | null>(null)
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault()
-    setErro(null)
+    setErros({})
+    setErroGeral(null)
     setEnviando(true)
     try {
+      const dados = await cartaoSchema.validate(
+        {
+          nome,
+          tipoGastoId,
+          valorParcela: valorParcela.replace(',', '.'),
+          qtdParcelas,
+          mesInicio,
+          anoInicio,
+        },
+        { abortEarly: false }
+      )
       await onSubmit(
-        nome,
-        tipoGastoId,
-        Number(valorParcela.replace(',', '.')),
-        Number(qtdParcelas),
-        mesInicio,
-        anoInicio
+        dados.nome,
+        dados.tipoGastoId,
+        dados.valorParcela,
+        dados.qtdParcelas,
+        dados.mesInicio,
+        dados.anoInicio
       )
     } catch (err) {
-      setErro(err instanceof Error ? err.message : 'Erro ao salvar')
+      if (err instanceof yup.ValidationError) {
+        const novosErros: CamposErro = {}
+        err.inner.forEach((e) => {
+          if (e.path) novosErros[e.path as keyof CamposErro] = e.message
+        })
+        setErros(novosErros)
+      } else {
+        setErroGeral(err instanceof Error ? err.message : 'Erro ao salvar')
+      }
     } finally {
       setEnviando(false)
     }
@@ -50,19 +77,20 @@ export function CartaoForm({ mesAtual, anoAtual, onSubmit, onCancelar }: CartaoF
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-      {erro && <p className="text-sm text-red-400">{erro}</p>}
+      {erroGeral && <p className="text-sm text-red-400">{erroGeral}</p>}
       <div>
         <label className="mb-1 block text-sm text-muted">Nome da compra</label>
         <input
           value={nome}
           onChange={(e) => setNome(e.target.value)}
-          required
           className="w-full rounded-lg border border-border bg-input px-3 py-2 text-sm text-foreground focus:border-blue-500 focus:outline-none"
         />
+        {erros.nome && <p className="mt-1 text-xs text-red-400">{erros.nome}</p>}
       </div>
       <div>
         <label className="mb-1 block text-sm text-muted">Tipo de Gasto</label>
-        <TipoGastoSelect value={tipoGastoId} onChange={setTipoGastoId} required />
+        <TipoGastoSelect value={tipoGastoId} onChange={setTipoGastoId} />
+        {erros.tipoGastoId && <p className="mt-1 text-xs text-red-400">{erros.tipoGastoId}</p>}
       </div>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
@@ -70,22 +98,22 @@ export function CartaoForm({ mesAtual, anoAtual, onSubmit, onCancelar }: CartaoF
           <input
             value={valorParcela}
             onChange={(e) => setValorParcela(e.target.value)}
-            required
             inputMode="decimal"
             placeholder="0,00"
             className="w-full rounded-lg border border-border bg-input px-3 py-2 text-sm text-foreground focus:border-blue-500 focus:outline-none"
           />
+          {erros.valorParcela && <p className="mt-1 text-xs text-red-400">{erros.valorParcela}</p>}
         </div>
         <div>
           <label className="mb-1 block text-sm text-muted">Qtd. parcelas</label>
           <input
             value={qtdParcelas}
             onChange={(e) => setQtdParcelas(e.target.value)}
-            required
             type="number"
             min={1}
             className="w-full rounded-lg border border-border bg-input px-3 py-2 text-sm text-foreground focus:border-blue-500 focus:outline-none"
           />
+          {erros.qtdParcelas && <p className="mt-1 text-xs text-red-400">{erros.qtdParcelas}</p>}
         </div>
       </div>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -108,10 +136,10 @@ export function CartaoForm({ mesAtual, anoAtual, onSubmit, onCancelar }: CartaoF
           <input
             value={anoInicio}
             onChange={(e) => setAnoInicio(Number(e.target.value))}
-            required
             type="number"
             className="w-full rounded-lg border border-border bg-input px-3 py-2 text-sm text-foreground focus:border-blue-500 focus:outline-none"
           />
+          {erros.anoInicio && <p className="mt-1 text-xs text-red-400">{erros.anoInicio}</p>}
         </div>
       </div>
       <div className="mt-2 flex justify-end gap-3">

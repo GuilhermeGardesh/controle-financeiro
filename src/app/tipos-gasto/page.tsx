@@ -1,11 +1,13 @@
 'use client'
 
 import { useState } from 'react'
+import * as yup from 'yup'
 import { useTiposGasto } from '@/hooks/useTiposGasto'
 import { useMetasOrcamento } from '@/hooks/useMetasOrcamento'
 import { useToast } from '@/context/ToastContext'
 import { Modal } from '@/components/shared/Modal'
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog'
+import { tipoSchema, valorNaoNegativoSchema } from '@/lib/validationSchemas'
 
 export default function TiposGastoPage() {
   const { mostrar } = useToast()
@@ -22,13 +24,36 @@ export default function TiposGastoPage() {
     e.preventDefault()
     setErroForm(null)
     try {
-      await criar(novoNome, novaCor)
+      const dados = await tipoSchema.validate({ nome: novoNome, cor: novaCor })
+      await criar(dados.nome, dados.cor)
       setNovoNome('')
       setNovaCor('#3b82f6')
       setModalAberto(false)
       mostrar('Tipo de gasto criado com sucesso.')
     } catch (err) {
-      setErroForm(err instanceof Error ? err.message : 'Erro ao criar')
+      if (err instanceof yup.ValidationError) {
+        setErroForm(err.message)
+      } else {
+        setErroForm(err instanceof Error ? err.message : 'Erro ao criar')
+      }
+    }
+  }
+
+  function handleAtualizarNome(id: string, nomeAtual: string, novoValor: string) {
+    if (novoValor === nomeAtual) return
+    if (!novoValor.trim()) {
+      mostrar('O nome não pode ficar vazio.', 'erro')
+      return
+    }
+    atualizar(id, { nome: novoValor.trim() })
+  }
+
+  function handleDefinirMeta(tipoGastoId: string, valorDigitado: string) {
+    try {
+      const valor = valorNaoNegativoSchema.validateSync(valorDigitado.replace(',', '.').trim() || 0)
+      definirMeta(tipoGastoId, valor)
+    } catch (err) {
+      mostrar(err instanceof yup.ValidationError ? err.message : 'Valor de meta inválido', 'erro')
     }
   }
 
@@ -117,9 +142,7 @@ export default function TiposGastoPage() {
                 <td className="px-4 py-3">
                   <input
                     defaultValue={tipo.nome}
-                    onBlur={(e) => {
-                      if (e.target.value !== tipo.nome) atualizar(tipo.id, { nome: e.target.value })
-                    }}
+                    onBlur={(e) => handleAtualizarNome(tipo.id, tipo.nome, e.target.value)}
                     className="w-full rounded border border-transparent bg-transparent px-1 py-0.5 hover:border-border focus:border-blue-500 focus:outline-none"
                   />
                 </td>
@@ -131,10 +154,7 @@ export default function TiposGastoPage() {
                     defaultValue={
                       metas.find((m) => m.tipo_gasto_id === tipo.id)?.valor.toFixed(2).replace('.', ',') ?? ''
                     }
-                    onBlur={(e) => {
-                      const valor = Number(e.target.value.replace(',', '.').trim() || 0)
-                      definirMeta(tipo.id, valor)
-                    }}
+                    onBlur={(e) => handleDefinirMeta(tipo.id, e.target.value)}
                     className="w-28 rounded border border-border bg-input px-2 py-1 text-sm text-foreground focus:border-blue-500 focus:outline-none"
                   />
                 </td>

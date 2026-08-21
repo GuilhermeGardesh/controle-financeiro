@@ -1,10 +1,12 @@
 'use client'
 
 import { useState } from 'react'
+import * as yup from 'yup'
 import { useTiposEntrada } from '@/hooks/useTiposEntrada'
 import { useToast } from '@/context/ToastContext'
 import { Modal } from '@/components/shared/Modal'
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog'
+import { tipoSchema } from '@/lib/validationSchemas'
 
 export default function TiposEntradaPage() {
   const { mostrar } = useToast()
@@ -20,14 +22,28 @@ export default function TiposEntradaPage() {
     e.preventDefault()
     setErroForm(null)
     try {
-      await criar(novoNome, novaCor)
+      const dados = await tipoSchema.validate({ nome: novoNome, cor: novaCor })
+      await criar(dados.nome, dados.cor)
       setNovoNome('')
       setNovaCor('#22c55e')
       setModalAberto(false)
       mostrar('Tipo de entrada criado com sucesso.')
     } catch (err) {
-      setErroForm(err instanceof Error ? err.message : 'Erro ao criar')
+      if (err instanceof yup.ValidationError) {
+        setErroForm(err.message)
+      } else {
+        setErroForm(err instanceof Error ? err.message : 'Erro ao criar')
+      }
     }
+  }
+
+  function handleAtualizarNome(id: string, nomeAtual: string, novoValor: string) {
+    if (novoValor === nomeAtual) return
+    if (!novoValor.trim()) {
+      mostrar('O nome não pode ficar vazio.', 'erro')
+      return
+    }
+    atualizar(id, { nome: novoValor.trim() })
   }
 
   async function handleExcluir() {
@@ -116,9 +132,7 @@ export default function TiposEntradaPage() {
                 <td className="px-4 py-3">
                   <input
                     defaultValue={tipo.nome}
-                    onBlur={(e) => {
-                      if (e.target.value !== tipo.nome) atualizar(tipo.id, { nome: e.target.value })
-                    }}
+                    onBlur={(e) => handleAtualizarNome(tipo.id, tipo.nome, e.target.value)}
                     className="w-full rounded border border-transparent bg-transparent px-1 py-0.5 hover:border-border focus:border-blue-500 focus:outline-none"
                   />
                 </td>
