@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { useMesAno } from '@/context/MesAnoContext'
+import { useToast } from '@/context/ToastContext'
 import { useRecebimentos } from '@/hooks/useRecebimentos'
 import { Modal } from '@/components/shared/Modal'
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog'
@@ -10,6 +11,7 @@ import { formatCurrency } from '@/lib/utils'
 
 export default function RecebimentosPage() {
   const { mes, ano } = useMesAno()
+  const { mostrar } = useToast()
   const { recebimentos, loading, error, criar, excluir, total } = useRecebimentos(mes, ano)
   const [modalAberto, setModalAberto] = useState(false)
   const [idParaExcluir, setIdParaExcluir] = useState<string | null>(null)
@@ -89,6 +91,7 @@ export default function RecebimentosPage() {
           onSubmit={async (nome, tipoEntrada, valor) => {
             await criar(nome, tipoEntrada, valor)
             setModalAberto(false)
+            mostrar('Recebimento adicionado com sucesso.')
           }}
           onCancelar={() => setModalAberto(false)}
         />
@@ -99,7 +102,10 @@ export default function RecebimentosPage() {
         titulo="Excluir recebimento"
         mensagem="Tem certeza que deseja excluir este recebimento? Essa ação não pode ser desfeita."
         onConfirmar={async () => {
-          if (idParaExcluir) await excluir(idParaExcluir)
+          if (idParaExcluir) {
+            await excluir(idParaExcluir)
+            mostrar('Recebimento excluído.')
+          }
           setIdParaExcluir(null)
         }}
         onCancelar={() => setIdParaExcluir(null)}

@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { useMesAno } from '@/context/MesAnoContext'
+import { useToast } from '@/context/ToastContext'
 import { useGastosFixos } from '@/hooks/useGastosFixos'
 import { Modal } from '@/components/shared/Modal'
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog'
@@ -10,6 +11,7 @@ import { formatCurrency } from '@/lib/utils'
 
 export default function GastosFixosPage() {
   const { mes, ano } = useMesAno()
+  const { mostrar } = useToast()
   const { gastos, loading, error, criar, atualizarValor, desativar, total } = useGastosFixos(mes, ano)
   const [modalAberto, setModalAberto] = useState(false)
   const [idParaDesativar, setIdParaDesativar] = useState<string | null>(null)
@@ -24,6 +26,7 @@ export default function GastosFixosPage() {
   async function salvarEdicao(id: string) {
     await atualizarValor(id, Number(valorEditado.replace(',', '.')))
     setEditandoId(null)
+    mostrar('Valor atualizado.')
   }
 
   return (
@@ -138,6 +141,7 @@ export default function GastosFixosPage() {
           onSubmit={async (nome, tipoGastoId, valorInicial) => {
             await criar(nome, tipoGastoId, valorInicial)
             setModalAberto(false)
+            mostrar('Gasto fixo cadastrado com sucesso.')
           }}
           onCancelar={() => setModalAberto(false)}
         />
@@ -148,7 +152,10 @@ export default function GastosFixosPage() {
         titulo="Desativar gasto fixo"
         mensagem="Este gasto deixará de aparecer nos meses futuros. O histórico será mantido."
         onConfirmar={async () => {
-          if (idParaDesativar) await desativar(idParaDesativar)
+          if (idParaDesativar) {
+            await desativar(idParaDesativar)
+            mostrar('Gasto fixo desativado.')
+          }
           setIdParaDesativar(null)
         }}
         onCancelar={() => setIdParaDesativar(null)}

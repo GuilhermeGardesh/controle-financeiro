@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { useMesAno } from '@/context/MesAnoContext'
+import { useToast } from '@/context/ToastContext'
 import { useCartao } from '@/hooks/useCartao'
 import { Modal } from '@/components/shared/Modal'
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog'
@@ -10,6 +11,7 @@ import { formatCurrency } from '@/lib/utils'
 
 export default function CartaoPage() {
   const { mes, ano } = useMesAno()
+  const { mostrar } = useToast()
   const { compras, loading, error, criar, atualizarValor, excluir, total } = useCartao(mes, ano)
   const [modalAberto, setModalAberto] = useState(false)
   const [idParaExcluir, setIdParaExcluir] = useState<string | null>(null)
@@ -24,6 +26,7 @@ export default function CartaoPage() {
   async function salvarEdicao(id: string) {
     await atualizarValor(id, Number(valorEditado.replace(',', '.')))
     setEditandoId(null)
+    mostrar('Valor da parcela atualizado.')
   }
 
   return (
@@ -140,6 +143,7 @@ export default function CartaoPage() {
           onSubmit={async (nome, tipoGastoId, valorParcela, qtdParcelas, mesInicio, anoInicio) => {
             await criar(nome, tipoGastoId, valorParcela, qtdParcelas, mesInicio, anoInicio)
             setModalAberto(false)
+            mostrar('Compra cadastrada com sucesso.')
           }}
           onCancelar={() => setModalAberto(false)}
         />
@@ -150,7 +154,10 @@ export default function CartaoPage() {
         titulo="Excluir compra"
         mensagem="Tem certeza que deseja excluir esta compra? Todas as parcelas serão removidas."
         onConfirmar={async () => {
-          if (idParaExcluir) await excluir(idParaExcluir)
+          if (idParaExcluir) {
+            await excluir(idParaExcluir)
+            mostrar('Compra excluída.')
+          }
           setIdParaExcluir(null)
         }}
         onCancelar={() => setIdParaExcluir(null)}

@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { useMesAno } from '@/context/MesAnoContext'
+import { useToast } from '@/context/ToastContext'
 import { useGastosGerais } from '@/hooks/useGastosGerais'
 import { Modal } from '@/components/shared/Modal'
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog'
@@ -10,6 +11,7 @@ import { formatCurrency } from '@/lib/utils'
 
 export default function GastosGeraisPage() {
   const { mes, ano } = useMesAno()
+  const { mostrar } = useToast()
   const { gastos, loading, error, criar, excluir, total } = useGastosGerais(mes, ano)
   const [modalAberto, setModalAberto] = useState(false)
   const [idParaExcluir, setIdParaExcluir] = useState<string | null>(null)
@@ -99,6 +101,7 @@ export default function GastosGeraisPage() {
           onSubmit={async (nome, tipoGastoId, valor) => {
             await criar(nome, tipoGastoId, valor)
             setModalAberto(false)
+            mostrar('Gasto adicionado com sucesso.')
           }}
           onCancelar={() => setModalAberto(false)}
         />
@@ -109,7 +112,10 @@ export default function GastosGeraisPage() {
         titulo="Excluir gasto"
         mensagem="Tem certeza que deseja excluir este gasto? Essa ação não pode ser desfeita."
         onConfirmar={async () => {
-          if (idParaExcluir) await excluir(idParaExcluir)
+          if (idParaExcluir) {
+            await excluir(idParaExcluir)
+            mostrar('Gasto excluído.')
+          }
           setIdParaExcluir(null)
         }}
         onCancelar={() => setIdParaExcluir(null)}

@@ -2,10 +2,12 @@
 
 import { useState } from 'react'
 import { useTiposGasto } from '@/hooks/useTiposGasto'
+import { useToast } from '@/context/ToastContext'
 import { Modal } from '@/components/shared/Modal'
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog'
 
 export default function TiposGastoPage() {
+  const { mostrar } = useToast()
   const { tipos, loading, error, criar, atualizar, excluir } = useTiposGasto()
   const [modalAberto, setModalAberto] = useState(false)
   const [novoNome, setNovoNome] = useState('')
@@ -22,6 +24,7 @@ export default function TiposGastoPage() {
       setNovoNome('')
       setNovaCor('#3b82f6')
       setModalAberto(false)
+      mostrar('Tipo de gasto criado com sucesso.')
     } catch (err) {
       setErroForm(err instanceof Error ? err.message : 'Erro ao criar')
     }
@@ -33,6 +36,7 @@ export default function TiposGastoPage() {
     try {
       await excluir(idParaExcluir)
       setIdParaExcluir(null)
+      mostrar('Tipo de gasto excluído.')
     } catch (err) {
       setErroExclusao(err instanceof Error ? err.message : 'Erro ao excluir')
     }
