@@ -17,7 +17,7 @@ export function GastosPorTipo({ linhas }: GastosPorTipoProps) {
   const ordenadas = [...linhas].sort((a, b) => b.valorTotal - a.valorTotal)
 
   return (
-    <div className="overflow-hidden rounded-xl border border-slate-800">
+    <div className="overflow-x-auto rounded-xl border border-slate-800">
       <table className="w-full text-sm">
         <thead className="bg-slate-800 text-left text-slate-400">
           <tr>

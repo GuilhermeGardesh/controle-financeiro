@@ -42,7 +42,7 @@ export default function GastosFixosPage() {
 
       {error && <p className="text-sm text-red-400">{error}</p>}
 
-      <div className="overflow-hidden rounded-xl border border-slate-800">
+      <div className="overflow-x-auto rounded-xl border border-slate-800">
         <table className="w-full text-sm">
           <thead className="bg-slate-800 text-left text-slate-400">
             <tr>

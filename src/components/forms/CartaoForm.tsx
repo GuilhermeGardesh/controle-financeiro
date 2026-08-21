@@ -64,7 +64,7 @@ export function CartaoForm({ mesAtual, anoAtual, onSubmit, onCancelar }: CartaoF
         <label className="mb-1 block text-sm text-slate-400">Tipo de Gasto</label>
         <TipoGastoSelect value={tipoGastoId} onChange={setTipoGastoId} required />
       </div>
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
           <label className="mb-1 block text-sm text-slate-400">Valor da parcela (R$)</label>
           <input
@@ -88,7 +88,7 @@ export function CartaoForm({ mesAtual, anoAtual, onSubmit, onCancelar }: CartaoF
           />
         </div>
       </div>
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
           <label className="mb-1 block text-sm text-slate-400">Mês de início</label>
           <select
