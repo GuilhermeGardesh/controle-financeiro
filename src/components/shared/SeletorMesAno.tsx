@@ -44,20 +44,20 @@ export function SeletorMesAno() {
     <div ref={containerRef} className="relative flex items-center gap-1 rounded-lg border border-border bg-surface px-1 py-1">
       <button
         onClick={irParaAnterior}
-        className="rounded-md px-[10px] py-[5px] text-muted hover:bg-surface-muted hover:text-foreground"
+        className="rounded-md px-[10px] py-[5px] text-muted transition-colors hover:bg-surface-muted hover:text-foreground"
         aria-label="Mês anterior"
       >
         ‹
       </button>
       <button
         onClick={abrirPicker}
-        className="min-w-[140px] rounded-md px-3 py-[5px] text-center text-sm font-medium text-foreground hover:bg-surface-muted"
+        className="min-w-[140px] cursor-pointer rounded-md px-[10px] py-[5px] text-center text-sm font-medium text-foreground transition-colors hover:bg-surface-muted"
       >
         {nomeMes(mes)} {ano}
       </button>
       <button
         onClick={irParaProximo}
-        className="rounded-md px-[10px] py-[5px] text-muted hover:bg-surface-muted hover:text-foreground"
+        className="rounded-md px-[10px] py-[5px] text-muted transition-colors hover:bg-surface-muted hover:text-foreground"
         aria-label="Próximo mês"
       >
         ›
@@ -68,7 +68,7 @@ export function SeletorMesAno() {
           <div className="mb-2 flex items-center justify-between">
             <button
               onClick={() => setAnoPicker((a) => a - 1)}
-              className="rounded-md px-[10px] py-[5px] text-muted hover:bg-surface-muted hover:text-foreground"
+              className="rounded-md px-[10px] py-[5px] text-muted transition-colors hover:bg-surface-muted hover:text-foreground"
               aria-label="Ano anterior"
             >
               ‹
@@ -76,7 +76,7 @@ export function SeletorMesAno() {
             <span className="text-sm font-medium text-foreground">{anoPicker}</span>
             <button
               onClick={() => setAnoPicker((a) => a + 1)}
-              className="rounded-md px-[10px] py-[5px] text-muted hover:bg-surface-muted hover:text-foreground"
+              className="rounded-md px-[10px] py-[5px] text-muted transition-colors hover:bg-surface-muted hover:text-foreground"
               aria-label="Próximo ano"
             >
               ›
