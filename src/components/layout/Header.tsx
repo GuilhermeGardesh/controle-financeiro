@@ -37,11 +37,19 @@ export function Header({ onAbrirMenu }: HeaderProps) {
       <div className="flex items-center gap-3">
         <button
           onClick={alternarTema}
+          role="switch"
+          aria-checked={tema === 'light'}
           aria-label="Alternar tema"
           title={tema === 'dark' ? 'Mudar para tema claro' : 'Mudar para tema escuro'}
-          className="rounded-lg border border-border px-3 py-2 text-sm text-muted hover:text-foreground"
+          className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${
+            tema === 'light' ? 'bg-blue-500' : 'bg-surface-muted'
+          }`}
         >
-          {tema === 'dark' ? '☀️' : '🌙'}
+          <span
+            className={`absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform ${
+              tema === 'light' ? 'translate-x-5' : 'translate-x-0'
+            }`}
+          />
         </button>
         <SeletorMesAno />
       </div>
