@@ -43,7 +43,7 @@ export function Header({ onAbrirMenu }: HeaderProps) {
           aria-label="Alternar tema"
           title={tema === 'dark' ? 'Mudar para tema claro' : 'Mudar para tema escuro'}
           className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${
-            tema === 'light' ? 'bg-blue-500' : 'bg-surface-muted'
+            tema === 'light' ? 'bg-blue-500' : 'bg-gray-500'
           }`}
         >
           <span
