@@ -13,7 +13,7 @@ export function useRecebimentos(mes: number, ano: number) {
     setLoading(true)
     const { data, error } = await supabase
       .from('recebimentos')
-      .select('*')
+      .select('*, tipo_entrada:tipos_entrada(*)')
       .eq('mes', mes)
       .eq('ano', ano)
       .order('created_at', { ascending: true })
@@ -27,15 +27,15 @@ export function useRecebimentos(mes: number, ano: number) {
     carregar()
   }, [carregar])
 
-  async function criar(nome: string, tipoEntrada: string, valor: number) {
+  async function criar(nome: string, tipoEntradaId: string, valor: number) {
     const { error } = await supabase
       .from('recebimentos')
-      .insert({ nome, tipo_entrada: tipoEntrada, valor, mes, ano })
+      .insert({ nome, tipo_entrada_id: tipoEntradaId, valor, mes, ano })
     if (error) throw new Error(error.message)
     await carregar()
   }
 
-  async function atualizar(id: string, dados: Partial<Pick<Recebimento, 'nome' | 'tipo_entrada' | 'valor'>>) {
+  async function atualizar(id: string, dados: Partial<Pick<Recebimento, 'nome' | 'tipo_entrada_id' | 'valor'>>) {
     const { error } = await supabase.from('recebimentos').update(dados).eq('id', id)
     if (error) throw new Error(error.message)
     await carregar()
@@ -47,7 +47,24 @@ export function useRecebimentos(mes: number, ano: number) {
     await carregar()
   }
 
+  async function importarDoMes(mesOrigem: number, anoOrigem: number) {
+    const { data: origem, error: errOrigem } = await supabase
+      .from('recebimentos')
+      .select('nome, tipo_entrada_id, valor')
+      .eq('mes', mesOrigem)
+      .eq('ano', anoOrigem)
+
+    if (errOrigem) throw new Error(errOrigem.message)
+    if (!origem || origem.length === 0) return 0
+
+    const linhas = origem.map((r) => ({ ...r, mes, ano }))
+    const { error } = await supabase.from('recebimentos').insert(linhas)
+    if (error) throw new Error(error.message)
+    await carregar()
+    return linhas.length
+  }
+
   const total = recebimentos.reduce((soma, r) => soma + r.valor, 0)
 
-  return { recebimentos, loading, error, criar, atualizar, excluir, total, recarregar: carregar }
+  return { recebimentos, loading, error, criar, atualizar, excluir, importarDoMes, total, recarregar: carregar }
 }

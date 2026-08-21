@@ -47,7 +47,24 @@ export function useGastosGerais(mes: number, ano: number) {
     await carregar()
   }
 
+  async function importarDoMes(mesOrigem: number, anoOrigem: number) {
+    const { data: origem, error: errOrigem } = await supabase
+      .from('gastos_gerais')
+      .select('nome, tipo_gasto_id, valor')
+      .eq('mes', mesOrigem)
+      .eq('ano', anoOrigem)
+
+    if (errOrigem) throw new Error(errOrigem.message)
+    if (!origem || origem.length === 0) return 0
+
+    const linhas = origem.map((g) => ({ ...g, mes, ano }))
+    const { error } = await supabase.from('gastos_gerais').insert(linhas)
+    if (error) throw new Error(error.message)
+    await carregar()
+    return linhas.length
+  }
+
   const total = gastos.reduce((soma, g) => soma + g.valor, 0)
 
-  return { gastos, loading, error, criar, atualizar, excluir, total, recarregar: carregar }
+  return { gastos, loading, error, criar, atualizar, excluir, importarDoMes, total, recarregar: carregar }
 }

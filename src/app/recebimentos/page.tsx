@@ -6,24 +6,34 @@ import { useToast } from '@/context/ToastContext'
 import { useRecebimentos } from '@/hooks/useRecebimentos'
 import { Modal } from '@/components/shared/Modal'
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog'
+import { ImportarMesModal } from '@/components/shared/ImportarMesModal'
 import { RecebimentoForm } from '@/components/forms/RecebimentoForm'
 import { formatCurrency } from '@/lib/utils'
 
 export default function RecebimentosPage() {
   const { mes, ano } = useMesAno()
   const { mostrar } = useToast()
-  const { recebimentos, loading, error, criar, excluir, total } = useRecebimentos(mes, ano)
+  const { recebimentos, loading, error, criar, excluir, importarDoMes, total } = useRecebimentos(mes, ano)
   const [modalAberto, setModalAberto] = useState(false)
+  const [modalImportarAberto, setModalImportarAberto] = useState(false)
   const [idParaExcluir, setIdParaExcluir] = useState<string | null>(null)
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex justify-end">
+      <div className="flex justify-end gap-3">
+        <button
+          onClick={() => setModalImportarAberto(true)}
+          className="rounded-lg border border-border px-4 py-2 text-sm text-foreground hover:bg-surface-muted"
+        >
+          Importar por mês
+        </button>
         <button
           onClick={() => setModalAberto(true)}
+          aria-label="Novo Recebimento"
+          title="Novo Recebimento"
           className="rounded-lg bg-green-500 px-4 py-2 text-sm font-medium text-white hover:bg-green-600"
         >
-          + Novo Recebimento
+          +
         </button>
       </div>
 
@@ -57,7 +67,17 @@ export default function RecebimentosPage() {
             {recebimentos.map((r) => (
               <tr key={r.id} className="text-foreground">
                 <td className="px-4 py-3">{r.nome}</td>
-                <td className="px-4 py-3 text-muted">{r.tipo_entrada}</td>
+                <td className="px-4 py-3">
+                  <span
+                    className="rounded-full px-2 py-1 text-xs"
+                    style={{
+                      backgroundColor: `${r.tipo_entrada?.cor}20`,
+                      color: r.tipo_entrada?.cor,
+                    }}
+                  >
+                    {r.tipo_entrada?.nome}
+                  </span>
+                </td>
                 <td className="px-4 py-3 text-right font-medium text-green-400">
                   {formatCurrency(r.valor)}
                 </td>
@@ -88,14 +108,29 @@ export default function RecebimentosPage() {
 
       <Modal aberto={modalAberto} onFechar={() => setModalAberto(false)} titulo="Novo Recebimento">
         <RecebimentoForm
-          onSubmit={async (nome, tipoEntrada, valor) => {
-            await criar(nome, tipoEntrada, valor)
+          onSubmit={async (nome, tipoEntradaId, valor) => {
+            await criar(nome, tipoEntradaId, valor)
             setModalAberto(false)
             mostrar('Recebimento adicionado com sucesso.')
           }}
           onCancelar={() => setModalAberto(false)}
         />
       </Modal>
+
+      <ImportarMesModal
+        aberto={modalImportarAberto}
+        mesAtual={mes}
+        anoAtual={ano}
+        onFechar={() => setModalImportarAberto(false)}
+        onImportar={async (mesOrigem, anoOrigem) => {
+          const quantidade = await importarDoMes(mesOrigem, anoOrigem)
+          mostrar(
+            quantidade
+              ? `${quantidade} recebimento(s) importado(s) com sucesso.`
+              : 'Nenhum recebimento encontrado nesse mês.'
+          )
+        }}
+      />
 
       <ConfirmDialog
         aberto={idParaExcluir !== null}

@@ -1,15 +1,16 @@
 'use client'
 
 import { useState, FormEvent } from 'react'
+import { TipoEntradaSelect } from '@/components/shared/TipoEntradaSelect'
 
 interface RecebimentoFormProps {
-  onSubmit: (nome: string, tipoEntrada: string, valor: number) => Promise<void>
+  onSubmit: (nome: string, tipoEntradaId: string, valor: number) => Promise<void>
   onCancelar: () => void
 }
 
 export function RecebimentoForm({ onSubmit, onCancelar }: RecebimentoFormProps) {
   const [nome, setNome] = useState('')
-  const [tipoEntrada, setTipoEntrada] = useState('')
+  const [tipoEntradaId, setTipoEntradaId] = useState('')
   const [valor, setValor] = useState('')
   const [enviando, setEnviando] = useState(false)
   const [erro, setErro] = useState<string | null>(null)
@@ -19,7 +20,7 @@ export function RecebimentoForm({ onSubmit, onCancelar }: RecebimentoFormProps) 
     setErro(null)
     setEnviando(true)
     try {
-      await onSubmit(nome, tipoEntrada, Number(valor.replace(',', '.')))
+      await onSubmit(nome, tipoEntradaId, Number(valor.replace(',', '.')))
     } catch (err) {
       setErro(err instanceof Error ? err.message : 'Erro ao salvar')
     } finally {
@@ -41,13 +42,7 @@ export function RecebimentoForm({ onSubmit, onCancelar }: RecebimentoFormProps) 
       </div>
       <div>
         <label className="mb-1 block text-sm text-muted">Tipo de Entrada</label>
-        <input
-          value={tipoEntrada}
-          onChange={(e) => setTipoEntrada(e.target.value)}
-          required
-          placeholder="Ex: Salário, Freelance..."
-          className="w-full rounded-lg border border-border bg-input px-3 py-2 text-sm text-foreground focus:border-blue-500 focus:outline-none"
-        />
+        <TipoEntradaSelect value={tipoEntradaId} onChange={setTipoEntradaId} required />
       </div>
       <div>
         <label className="mb-1 block text-sm text-muted">Valor (R$)</label>

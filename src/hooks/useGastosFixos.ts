@@ -95,7 +95,35 @@ export function useGastosFixos(mes: number, ano: number) {
     await carregar()
   }
 
+  async function importarDoMes(mesOrigem: number, anoOrigem: number) {
+    const { data: fixos, error: errFixos } = await supabase
+      .from('gastos_fixos')
+      .select('id')
+      .eq('ativo', true)
+    if (errFixos) throw new Error(errFixos.message)
+
+    const ids = (fixos ?? []).map((f) => f.id)
+    if (ids.length === 0) return 0
+
+    const { data: valoresOrigem, error: errValores } = await supabase
+      .from('gastos_fixos_valores')
+      .select('gasto_fixo_id, valor')
+      .in('gasto_fixo_id', ids)
+      .eq('mes', mesOrigem)
+      .eq('ano', anoOrigem)
+    if (errValores) throw new Error(errValores.message)
+    if (!valoresOrigem || valoresOrigem.length === 0) return 0
+
+    const linhas = valoresOrigem.map((v) => ({ gasto_fixo_id: v.gasto_fixo_id, valor: v.valor, mes, ano }))
+    const { error } = await supabase
+      .from('gastos_fixos_valores')
+      .upsert(linhas, { onConflict: 'gasto_fixo_id,mes,ano' })
+    if (error) throw new Error(error.message)
+    await carregar()
+    return linhas.length
+  }
+
   const total = gastos.reduce((soma, g) => soma + g.valor, 0)
 
-  return { gastos, loading, error, criar, atualizarValor, desativar, total, recarregar: carregar }
+  return { gastos, loading, error, criar, atualizarValor, desativar, importarDoMes, total, recarregar: carregar }
 }

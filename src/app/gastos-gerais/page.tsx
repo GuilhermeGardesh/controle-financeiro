@@ -6,24 +6,34 @@ import { useToast } from '@/context/ToastContext'
 import { useGastosGerais } from '@/hooks/useGastosGerais'
 import { Modal } from '@/components/shared/Modal'
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog'
+import { ImportarMesModal } from '@/components/shared/ImportarMesModal'
 import { GastoGeralForm } from '@/components/forms/GastoGeralForm'
 import { formatCurrency } from '@/lib/utils'
 
 export default function GastosGeraisPage() {
   const { mes, ano } = useMesAno()
   const { mostrar } = useToast()
-  const { gastos, loading, error, criar, excluir, total } = useGastosGerais(mes, ano)
+  const { gastos, loading, error, criar, excluir, importarDoMes, total } = useGastosGerais(mes, ano)
   const [modalAberto, setModalAberto] = useState(false)
+  const [modalImportarAberto, setModalImportarAberto] = useState(false)
   const [idParaExcluir, setIdParaExcluir] = useState<string | null>(null)
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex justify-end">
+      <div className="flex justify-end gap-3">
+        <button
+          onClick={() => setModalImportarAberto(true)}
+          className="rounded-lg border border-border px-4 py-2 text-sm text-foreground hover:bg-surface-muted"
+        >
+          Importar por mês
+        </button>
         <button
           onClick={() => setModalAberto(true)}
+          aria-label="Novo Gasto"
+          title="Novo Gasto"
           className="rounded-lg bg-blue-500 px-4 py-2 text-sm font-medium text-white hover:bg-blue-600"
         >
-          + Novo Gasto
+          +
         </button>
       </div>
 
@@ -106,6 +116,19 @@ export default function GastosGeraisPage() {
           onCancelar={() => setModalAberto(false)}
         />
       </Modal>
+
+      <ImportarMesModal
+        aberto={modalImportarAberto}
+        mesAtual={mes}
+        anoAtual={ano}
+        onFechar={() => setModalImportarAberto(false)}
+        onImportar={async (mesOrigem, anoOrigem) => {
+          const quantidade = await importarDoMes(mesOrigem, anoOrigem)
+          mostrar(
+            quantidade ? `${quantidade} gasto(s) importado(s) com sucesso.` : 'Nenhum gasto encontrado nesse mês.'
+          )
+        }}
+      />
 
       <ConfirmDialog
         aberto={idParaExcluir !== null}

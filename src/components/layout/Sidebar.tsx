@@ -31,7 +31,10 @@ const MENU: (ItemMenu | GrupoMenu)[] = [
   {
     label: 'Configurações',
     icone: '⚙️',
-    itens: [{ href: '/tipos-gasto', label: 'Tipos de Gasto', icone: '🏷️' }],
+    itens: [
+      { href: '/tipos-gasto', label: 'Tipos de Gasto', icone: '🏷️' },
+      { href: '/tipos-entrada', label: 'Tipos de Entrada', icone: '🏷️' },
+    ],
   },
 ]
 

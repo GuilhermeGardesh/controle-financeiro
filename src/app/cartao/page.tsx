@@ -6,14 +6,16 @@ import { useToast } from '@/context/ToastContext'
 import { useCartao } from '@/hooks/useCartao'
 import { Modal } from '@/components/shared/Modal'
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog'
+import { ImportarMesModal } from '@/components/shared/ImportarMesModal'
 import { CartaoForm } from '@/components/forms/CartaoForm'
 import { formatCurrency } from '@/lib/utils'
 
 export default function CartaoPage() {
   const { mes, ano } = useMesAno()
   const { mostrar } = useToast()
-  const { compras, loading, error, criar, atualizarValor, excluir, total } = useCartao(mes, ano)
+  const { compras, loading, error, criar, atualizarValor, excluir, importarDoMes, total } = useCartao(mes, ano)
   const [modalAberto, setModalAberto] = useState(false)
+  const [modalImportarAberto, setModalImportarAberto] = useState(false)
   const [idParaExcluir, setIdParaExcluir] = useState<string | null>(null)
   const [editandoId, setEditandoId] = useState<string | null>(null)
   const [valorEditado, setValorEditado] = useState('')
@@ -31,12 +33,20 @@ export default function CartaoPage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex justify-end">
+      <div className="flex justify-end gap-3">
+        <button
+          onClick={() => setModalImportarAberto(true)}
+          className="rounded-lg border border-border px-4 py-2 text-sm text-foreground hover:bg-surface-muted"
+        >
+          Importar por mês
+        </button>
         <button
           onClick={() => setModalAberto(true)}
+          aria-label="Nova Compra"
+          title="Nova Compra"
           className="rounded-lg bg-amber-500 px-4 py-2 text-sm font-medium text-white hover:bg-amber-600"
         >
-          + Nova Compra
+          +
         </button>
       </div>
 
@@ -160,6 +170,21 @@ export default function CartaoPage() {
           onCancelar={() => setModalAberto(false)}
         />
       </Modal>
+
+      <ImportarMesModal
+        aberto={modalImportarAberto}
+        mesAtual={mes}
+        anoAtual={ano}
+        onFechar={() => setModalImportarAberto(false)}
+        onImportar={async (mesOrigem, anoOrigem) => {
+          const quantidade = await importarDoMes(mesOrigem, anoOrigem)
+          mostrar(
+            quantidade
+              ? `${quantidade} compra(s) importada(s) como nova(s) compra(s) neste mês.`
+              : 'Nenhuma compra ativa encontrada nesse mês.'
+          )
+        }}
+      />
 
       <ConfirmDialog
         aberto={idParaExcluir !== null}

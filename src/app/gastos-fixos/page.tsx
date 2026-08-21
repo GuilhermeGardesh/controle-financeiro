@@ -6,14 +6,16 @@ import { useToast } from '@/context/ToastContext'
 import { useGastosFixos } from '@/hooks/useGastosFixos'
 import { Modal } from '@/components/shared/Modal'
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog'
+import { ImportarMesModal } from '@/components/shared/ImportarMesModal'
 import { GastoFixoForm } from '@/components/forms/GastoFixoForm'
 import { formatCurrency } from '@/lib/utils'
 
 export default function GastosFixosPage() {
   const { mes, ano } = useMesAno()
   const { mostrar } = useToast()
-  const { gastos, loading, error, criar, atualizarValor, desativar, total } = useGastosFixos(mes, ano)
+  const { gastos, loading, error, criar, atualizarValor, desativar, importarDoMes, total } = useGastosFixos(mes, ano)
   const [modalAberto, setModalAberto] = useState(false)
+  const [modalImportarAberto, setModalImportarAberto] = useState(false)
   const [idParaDesativar, setIdParaDesativar] = useState<string | null>(null)
   const [editandoId, setEditandoId] = useState<string | null>(null)
   const [valorEditado, setValorEditado] = useState('')
@@ -31,12 +33,20 @@ export default function GastosFixosPage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex justify-end">
+      <div className="flex justify-end gap-3">
+        <button
+          onClick={() => setModalImportarAberto(true)}
+          className="rounded-lg border border-border px-4 py-2 text-sm text-foreground hover:bg-surface-muted"
+        >
+          Importar por mês
+        </button>
         <button
           onClick={() => setModalAberto(true)}
+          aria-label="Novo Gasto Fixo"
+          title="Novo Gasto Fixo"
           className="rounded-lg bg-purple-500 px-4 py-2 text-sm font-medium text-white hover:bg-purple-600"
         >
-          + Novo Gasto Fixo
+          +
         </button>
       </div>
 
@@ -146,6 +156,21 @@ export default function GastosFixosPage() {
           onCancelar={() => setModalAberto(false)}
         />
       </Modal>
+
+      <ImportarMesModal
+        aberto={modalImportarAberto}
+        mesAtual={mes}
+        anoAtual={ano}
+        onFechar={() => setModalImportarAberto(false)}
+        onImportar={async (mesOrigem, anoOrigem) => {
+          const quantidade = await importarDoMes(mesOrigem, anoOrigem)
+          mostrar(
+            quantidade
+              ? `${quantidade} valor(es) importado(s) com sucesso.`
+              : 'Nenhum valor de gasto fixo encontrado nesse mês.'
+          )
+        }}
+      />
 
       <ConfirmDialog
         aberto={idParaDesativar !== null}

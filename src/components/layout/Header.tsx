@@ -11,6 +11,7 @@ const TITULOS: Record<string, string> = {
   '/cartao': 'Cartão de Crédito',
   '/gastos-gerais': 'Gastos Gerais',
   '/tipos-gasto': 'Tipos de Gasto',
+  '/tipos-entrada': 'Tipos de Entrada',
 }
 
 interface HeaderProps {

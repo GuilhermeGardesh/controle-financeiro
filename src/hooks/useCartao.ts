@@ -92,7 +92,34 @@ export function useCartao(mes: number, ano: number) {
     await carregar()
   }
 
+  async function importarDoMes(mesOrigem: number, anoOrigem: number) {
+    const { data: todasCompras, error: errCompras } = await supabase
+      .from('cartao_credito')
+      .select('nome, tipo_gasto_id, valor_parcela, qtd_parcelas, mes_inicio, ano_inicio')
+    if (errCompras) throw new Error(errCompras.message)
+
+    const ativasNaOrigem = (todasCompras ?? []).filter((c) => {
+      const parcelaNaOrigem = calcularParcelaAtual(mesOrigem, anoOrigem, c.mes_inicio, c.ano_inicio)
+      return parcelaNaOrigem >= 1 && parcelaNaOrigem <= c.qtd_parcelas
+    })
+
+    if (ativasNaOrigem.length === 0) return 0
+
+    const linhas = ativasNaOrigem.map((c) => ({
+      nome: c.nome,
+      tipo_gasto_id: c.tipo_gasto_id,
+      valor_parcela: c.valor_parcela,
+      qtd_parcelas: c.qtd_parcelas,
+      mes_inicio: mes,
+      ano_inicio: ano,
+    }))
+    const { error } = await supabase.from('cartao_credito').insert(linhas)
+    if (error) throw new Error(error.message)
+    await carregar()
+    return linhas.length
+  }
+
   const total = compras.reduce((soma, c) => soma + c.valor, 0)
 
-  return { compras, loading, error, criar, atualizarValor, excluir, total, recarregar: carregar }
+  return { compras, loading, error, criar, atualizarValor, excluir, importarDoMes, total, recarregar: carregar }
 }

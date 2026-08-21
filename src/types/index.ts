@@ -7,14 +7,24 @@ export interface TipoGasto {
   created_at: string
 }
 
+export interface TipoEntrada {
+  id: string
+  nome: string
+  cor: string
+  ativo: boolean
+  ordem: number
+  created_at: string
+}
+
 export interface Recebimento {
   id: string
   nome: string
-  tipo_entrada: string
+  tipo_entrada_id: string
   valor: number
   mes: number
   ano: number
   created_at: string
+  tipo_entrada?: TipoEntrada
 }
 
 export interface GastoFixo {
