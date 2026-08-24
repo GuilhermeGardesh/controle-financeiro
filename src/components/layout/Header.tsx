@@ -3,7 +3,6 @@
 import { usePathname, useRouter } from 'next/navigation'
 import { SeletorMesAno } from '@/components/shared/SeletorMesAno'
 import { useTheme } from '@/context/ThemeContext'
-import { useUsuarioAtual } from '@/hooks/useUsuarioAtual'
 import { supabase } from '@/lib/supabase'
 
 const TITULOS: Record<string, string> = {
@@ -24,7 +23,6 @@ export function Header({ onAbrirMenu }: HeaderProps) {
   const pathname = usePathname()
   const router = useRouter()
   const { tema, alternarTema } = useTheme()
-  const usuario = useUsuarioAtual()
   const titulo = Object.entries(TITULOS).find(([rota]) => pathname.startsWith(rota))?.[1] ?? ''
 
   async function handleSair() {
@@ -45,9 +43,6 @@ export function Header({ onAbrirMenu }: HeaderProps) {
         <h2 className="text-lg font-semibold text-foreground sm:text-xl">{titulo}</h2>
       </div>
       <div className="flex items-center gap-3">
-        {usuario && (
-          <span className="hidden text-sm text-muted sm:inline">{usuario.email}</span>
-        )}
         <button
           onClick={alternarTema}
           role="switch"
@@ -58,6 +53,8 @@ export function Header({ onAbrirMenu }: HeaderProps) {
             tema === 'light' ? 'bg-blue-500' : 'bg-gray-500'
           }`}
         >
+          <span className="absolute left-1 top-1/2 -translate-y-1/2 text-[10px] leading-none">☀️</span>
+          <span className="absolute right-1 top-1/2 -translate-y-1/2 text-[10px] leading-none">🌙</span>
           <span
             className={`absolute top-0.5 left-0.5 h-5 w-5 rounded-full bg-white shadow transition-transform ${
               tema === 'light' ? 'translate-x-5' : 'translate-x-0'
