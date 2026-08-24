@@ -60,3 +60,16 @@ export const valorNaoNegativoSchema = yup
   .typeError('Informe um valor numérico válido')
   .min(0, 'O valor não pode ser negativo')
   .required()
+
+export const loginSchema = yup.object({
+  email: yup.string().trim().email('Informe um e-mail válido').required('O e-mail é obrigatório'),
+  senha: yup.string().required('A senha é obrigatória'),
+})
+
+export const trocarSenhaSchema = yup.object({
+  novaSenha: yup.string().min(6, 'A senha deve ter pelo menos 6 caracteres').required('A nova senha é obrigatória'),
+  confirmarSenha: yup
+    .string()
+    .oneOf([yup.ref('novaSenha')], 'As senhas não coincidem')
+    .required('Confirme a nova senha'),
+})
