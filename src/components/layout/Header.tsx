@@ -1,9 +1,9 @@
 'use client'
 
-import { usePathname, useRouter } from 'next/navigation'
+import { usePathname } from 'next/navigation'
 import { SeletorMesAno } from '@/components/shared/SeletorMesAno'
 import { useTheme } from '@/context/ThemeContext'
-import { supabase } from '@/lib/supabase'
+import { UserMenu } from '@/components/layout/UserMenu'
 
 const TITULOS: Record<string, string> = {
   '/dashboard': 'Dashboard',
@@ -21,14 +21,8 @@ interface HeaderProps {
 
 export function Header({ onAbrirMenu }: HeaderProps) {
   const pathname = usePathname()
-  const router = useRouter()
   const { tema, alternarTema } = useTheme()
   const titulo = Object.entries(TITULOS).find(([rota]) => pathname.startsWith(rota))?.[1] ?? ''
-
-  async function handleSair() {
-    await supabase.auth.signOut()
-    router.push('/login')
-  }
 
   return (
     <header className="flex items-center justify-between gap-3 border-b border-border bg-surface px-4 py-4 sm:px-6">
@@ -62,12 +56,7 @@ export function Header({ onAbrirMenu }: HeaderProps) {
           />
         </button>
         <SeletorMesAno />
-        <button
-          onClick={handleSair}
-          className="rounded-lg border border-border px-3 py-2 text-sm text-foreground hover:bg-surface-muted"
-        >
-          Sair
-        </button>
+        <UserMenu />
       </div>
     </header>
   )

@@ -5,11 +5,14 @@ import { useRouter } from 'next/navigation'
 import * as yup from 'yup'
 import { supabase } from '@/lib/supabase'
 import { trocarSenhaSchema } from '@/lib/validationSchemas'
+import { useUsuarioAtual } from '@/hooks/useUsuarioAtual'
 
 type CamposErro = Partial<Record<'novaSenha' | 'confirmarSenha', string>>
 
 export default function TrocarSenhaPage() {
   const router = useRouter()
+  const usuario = useUsuarioAtual()
+  const precisaTrocar = usuario?.user_metadata?.must_change_password === true
   const [novaSenha, setNovaSenha] = useState('')
   const [confirmarSenha, setConfirmarSenha] = useState('')
   const [enviando, setEnviando] = useState(false)
@@ -56,7 +59,9 @@ export default function TrocarSenhaPage() {
       >
         <h1 className="mb-2 text-lg font-semibold text-foreground">Defina uma nova senha</h1>
         <p className="mb-6 text-sm text-muted">
-          Por segurança, você precisa trocar a senha temporária antes de continuar.
+          {precisaTrocar
+            ? 'Por segurança, você precisa trocar a senha temporária antes de continuar.'
+            : 'Digite a nova senha desejada.'}
         </p>
         {erroGeral && <p className="mb-4 text-sm text-red-400">{erroGeral}</p>}
         <div className="mb-4">
