@@ -9,6 +9,7 @@ import { useGastosGerais } from '@/hooks/useGastosGerais'
 import { useHistoricoMensal } from '@/hooks/useHistoricoMensal'
 import { useMetasOrcamento } from '@/hooks/useMetasOrcamento'
 import { gerarRelatorioPdf } from '@/lib/relatorioPdf'
+import { mesSeguinte, nomeMes } from '@/lib/utils'
 import { ResumoCards } from '@/components/dashboard/ResumoCards'
 import { GastosPorTipo, GastoPorTipoLinha } from '@/components/dashboard/GastosPorTipo'
 import { GraficoDonut } from '@/components/dashboard/GraficoDonut'
@@ -20,9 +21,15 @@ export default function DashboardPage() {
   const { total: totalRecebimentos } = useRecebimentos(mes, ano)
   const { gastos: gastosFixos, total: totalFixos } = useGastosFixos(mes, ano)
   const { compras: cartao, total: totalCartao } = useCartao(mes, ano)
+  const cartaoFatura = mesSeguinte(mes, ano)
+  const { compras: cartaoDoMesSeguinte } = useCartao(cartaoFatura.mes, cartaoFatura.ano)
   const { gastos: gastosGerais, total: totalGerais } = useGastosGerais(mes, ano)
   const { historico, loading: loadingHistorico } = useHistoricoMensal(mes, ano, 6)
   const { metas } = useMetasOrcamento()
+
+  const notaCartao = `as informações de cartão de crédito são da fatura que será paga em ${nomeMes(cartaoFatura.mes)}${
+    cartaoFatura.ano !== ano ? `/${cartaoFatura.ano}` : ''
+  }`
 
   const gastosPorTipo = useMemo<GastoPorTipoLinha[]>(() => {
     const mapa = new Map<string, GastoPorTipoLinha>()
@@ -39,14 +46,14 @@ export default function DashboardPage() {
     }
 
     gastosFixos.forEach((g) => adicionar(g.tipo_gasto_id, g.tipo_gasto?.nome, g.tipo_gasto?.cor, g.valor))
-    cartao.forEach((c) => adicionar(c.tipo_gasto_id, c.tipo_gasto?.nome, c.tipo_gasto?.cor, c.valor))
+    cartaoDoMesSeguinte.forEach((c) => adicionar(c.tipo_gasto_id, c.tipo_gasto?.nome, c.tipo_gasto?.cor, c.valor))
     gastosGerais.forEach((g) => adicionar(g.tipo_gasto_id, g.tipo_gasto?.nome, g.tipo_gasto?.cor, g.valor))
 
     return Array.from(mapa.values()).map((linha) => ({
       ...linha,
       meta: metas.find((m) => m.tipo_gasto_id === linha.tipoId)?.valor,
     }))
-  }, [gastosFixos, cartao, gastosGerais, metas])
+  }, [gastosFixos, cartaoDoMesSeguinte, gastosGerais, metas])
 
   const parcelasTerminando = cartao.filter((c) => c.qtd_parcelas - c.parcelaAtual <= 1)
 
@@ -59,6 +66,7 @@ export default function DashboardPage() {
       cartao: totalCartao,
       gastosGerais: totalGerais,
       gastosPorTipo,
+      notaCartao,
     })
   }
 
@@ -93,10 +101,10 @@ export default function DashboardPage() {
         gastosGerais={totalGerais}
       />
 
-      <GastosPorTipo linhas={gastosPorTipo} />
+      <GastosPorTipo linhas={gastosPorTipo} notaCartao={notaCartao} />
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <GraficoDonut dados={gastosPorTipo} />
+        <GraficoDonut dados={gastosPorTipo} notaCartao={notaCartao} />
         {!loadingHistorico && <GraficoBarras dados={historico} />}
       </div>
 

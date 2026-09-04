@@ -11,15 +11,21 @@ export interface GastoPorTipoLinha {
 
 interface GastosPorTipoProps {
   linhas: GastoPorTipoLinha[]
+  notaCartao?: string
 }
 
-export function GastosPorTipo({ linhas }: GastosPorTipoProps) {
+export function GastosPorTipo({ linhas, notaCartao }: GastosPorTipoProps) {
   const totalGeral = linhas.reduce((soma, l) => soma + l.valorTotal, 0)
   const ordenadas = [...linhas].sort((a, b) => b.valorTotal - a.valorTotal)
   const temMetas = linhas.some((l) => l.meta !== undefined)
 
   return (
     <div className="overflow-x-auto rounded-xl border border-border">
+      {notaCartao && (
+        <div className="bg-surface px-4 pt-3 text-sm font-medium text-foreground">
+          Tipo de Gasto <span className="font-normal text-muted">({notaCartao})</span>
+        </div>
+      )}
       <table className="w-full text-sm">
         <thead className="bg-surface text-left text-muted">
           <tr>

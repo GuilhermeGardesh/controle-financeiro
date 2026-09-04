@@ -27,6 +27,10 @@ export function mesAnterior(mes: number, ano: number): { mes: number; ano: numbe
   return mes === 1 ? { mes: 12, ano: ano - 1 } : { mes: mes - 1, ano }
 }
 
+export function mesSeguinte(mes: number, ano: number): { mes: number; ano: number } {
+  return mes === 12 ? { mes: 1, ano: ano + 1 } : { mes: mes + 1, ano }
+}
+
 export function ultimosNMeses(mesAtual: number, anoAtual: number, n: number): { mes: number; ano: number }[] {
   const lista: { mes: number; ano: number }[] = []
   let mes = mesAtual

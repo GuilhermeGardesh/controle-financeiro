@@ -6,9 +6,10 @@ import { GastoPorTipoLinha } from './GastosPorTipo'
 
 interface GraficoDonutProps {
   dados: GastoPorTipoLinha[]
+  notaCartao?: string
 }
 
-export function GraficoDonut({ dados }: GraficoDonutProps) {
+export function GraficoDonut({ dados, notaCartao }: GraficoDonutProps) {
   const dadosComValor = dados.filter((d) => d.valorTotal > 0)
 
   if (dadosComValor.length === 0) {
@@ -21,7 +22,8 @@ export function GraficoDonut({ dados }: GraficoDonutProps) {
 
   return (
     <div className="rounded-xl border border-border bg-surface-muted p-4">
-      <h3 className="mb-4 text-sm font-medium text-foreground">Distribuição por Tipo</h3>
+      <h3 className="mb-1 text-sm font-medium text-foreground">Distribuição por Tipo</h3>
+      {notaCartao && <p className="mb-4 text-xs text-muted">({notaCartao})</p>}
       <ResponsiveContainer width="100%" height={280}>
         <PieChart>
           <Pie

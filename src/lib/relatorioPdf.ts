@@ -11,6 +11,7 @@ interface DadosRelatorio {
   cartao: number
   gastosGerais: number
   gastosPorTipo: GastoPorTipoLinha[]
+  notaCartao?: string
 }
 
 export function gerarRelatorioPdf(dados: DadosRelatorio) {
@@ -38,9 +39,18 @@ export function gerarRelatorioPdf(dados: DadosRelatorio) {
   })
 
   const totalGastos = dados.gastosPorTipo.reduce((soma, l) => soma + l.valorTotal, 0)
+  const finalYResumo = (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY
+
+  let startYTipos = finalYResumo + 10
+  if (dados.notaCartao) {
+    doc.setFontSize(9)
+    doc.setTextColor(120)
+    doc.text(`Tipo de Gasto (${dados.notaCartao})`, 14, finalYResumo + 8)
+    startYTipos = finalYResumo + 12
+  }
 
   autoTable(doc, {
-    startY: (doc as unknown as { lastAutoTable: { finalY: number } }).lastAutoTable.finalY + 10,
+    startY: startYTipos,
     head: [['Tipo de Gasto', 'Quantidade', 'Valor Total', '% do Total']],
     body: [...dados.gastosPorTipo]
       .sort((a, b) => b.valorTotal - a.valorTotal)
