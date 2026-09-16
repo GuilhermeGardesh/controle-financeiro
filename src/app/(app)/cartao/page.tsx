@@ -24,7 +24,7 @@ export default function CartaoPage() {
   const [editandoId, setEditandoId] = useState<string | null>(null)
   const [valorEditado, setValorEditado] = useState('')
 
-  const opcoesFatura = [1, 2, 3].map((offset) => aplicarOffsetMeses(mes, ano, offset))
+  const opcoesFatura = [0, 1, 2, 3].map((offset) => aplicarOffsetMeses(mes, ano, offset))
   if (
     mesPagamento !== null &&
     anoPagamento !== null &&
