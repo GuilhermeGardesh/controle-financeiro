@@ -31,6 +31,11 @@ export function mesSeguinte(mes: number, ano: number): { mes: number; ano: numbe
   return mes === 12 ? { mes: 1, ano: ano + 1 } : { mes: mes + 1, ano }
 }
 
+export function aplicarOffsetMeses(mes: number, ano: number, offsetMeses: number): { mes: number; ano: number } {
+  const totalMeses = ano * 12 + (mes - 1) + offsetMeses
+  return { mes: (((totalMeses % 12) + 12) % 12) + 1, ano: Math.floor(totalMeses / 12) }
+}
+
 export function ultimosNMeses(mesAtual: number, anoAtual: number, n: number): { mes: number; ano: number }[] {
   const lista: { mes: number; ano: number }[] = []
   let mes = mesAtual

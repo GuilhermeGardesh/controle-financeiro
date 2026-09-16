@@ -74,6 +74,15 @@ export interface CartaoComParcela extends CartaoCredito {
   tipo_gasto?: TipoGasto
 }
 
+export interface FaturaPagamento {
+  id: string
+  mes: number
+  ano: number
+  mes_pagamento: number
+  ano_pagamento: number
+  created_at: string
+}
+
 export interface MetaOrcamento {
   id: string
   tipo_gasto_id: string

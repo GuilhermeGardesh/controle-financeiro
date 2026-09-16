@@ -4,23 +4,41 @@ import { useState } from 'react'
 import { useMesAno } from '@/context/MesAnoContext'
 import { useToast } from '@/context/ToastContext'
 import { useCartao } from '@/hooks/useCartao'
+import { useFaturaCartao } from '@/hooks/useFaturaCartao'
 import { Modal } from '@/components/shared/Modal'
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog'
 import { ImportarMesModal } from '@/components/shared/ImportarMesModal'
 import { IconeCsv } from '@/components/shared/IconeCsv'
 import { CartaoForm } from '@/components/forms/CartaoForm'
-import { formatCurrency, nomeMes } from '@/lib/utils'
+import { formatCurrency, nomeMes, aplicarOffsetMeses } from '@/lib/utils'
 import { baixarCsv, formatarNumeroCsv } from '@/lib/csv'
 
 export default function CartaoPage() {
   const { mes, ano } = useMesAno()
   const { mostrar } = useToast()
   const { compras, loading, error, criar, atualizarValor, excluir, importarDoMes, total } = useCartao(mes, ano)
+  const { mesPagamento, anoPagamento, herdado, definir: definirFatura } = useFaturaCartao(mes, ano)
   const [modalAberto, setModalAberto] = useState(false)
   const [modalImportarAberto, setModalImportarAberto] = useState(false)
   const [idParaExcluir, setIdParaExcluir] = useState<string | null>(null)
   const [editandoId, setEditandoId] = useState<string | null>(null)
   const [valorEditado, setValorEditado] = useState('')
+
+  const opcoesFatura = [1, 2, 3].map((offset) => aplicarOffsetMeses(mes, ano, offset))
+  if (
+    mesPagamento !== null &&
+    anoPagamento !== null &&
+    !opcoesFatura.some((o) => o.mes === mesPagamento && o.ano === anoPagamento)
+  ) {
+    opcoesFatura.unshift({ mes: mesPagamento, ano: anoPagamento })
+  }
+
+  async function selecionarFatura(valor: string) {
+    if (!valor) return
+    const [mesSelecionado, anoSelecionado] = valor.split('-').map(Number)
+    await definirFatura(mesSelecionado, anoSelecionado)
+    mostrar('Mês de pagamento da fatura definido.')
+  }
 
   function exportarCsv() {
     const linhas = compras.map((c) => [
@@ -50,28 +68,54 @@ export default function CartaoPage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex justify-end gap-3">
-        <button
-          onClick={() => setModalImportarAberto(true)}
-          className="rounded-lg border border-border px-4 py-2 text-sm text-foreground hover:bg-surface-muted"
-        >
-          Importar por mês
-        </button>
-        <button
-          onClick={exportarCsv}
-          className="flex items-center gap-2 rounded-lg border border-border px-4 py-2 text-sm text-foreground hover:bg-surface-muted"
-        >
-          <IconeCsv className="h-4 w-4" />
-          Baixar CSV
-        </button>
-        <button
-          onClick={() => setModalAberto(true)}
-          aria-label="Nova Compra"
-          title="Nova Compra"
-          className="rounded-lg bg-amber-500 px-4 py-2 text-sm font-medium text-white hover:bg-amber-600"
-        >
-          +
-        </button>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2 text-sm">
+          <span className="text-muted">Fatura paga em:</span>
+          <select
+            value={mesPagamento !== null && anoPagamento !== null ? `${mesPagamento}-${anoPagamento}` : ''}
+            onChange={(e) => selecionarFatura(e.target.value)}
+            title={herdado ? 'Mês herdado da configuração do mês anterior — selecione para alterar' : undefined}
+            className={`rounded-lg border border-border bg-input px-3 py-2 text-sm focus:border-blue-500 focus:outline-none ${
+              herdado ? 'text-muted' : 'text-foreground'
+            }`}
+          >
+            {mesPagamento === null && (
+              <option value="" disabled>
+                Selecionar mês
+              </option>
+            )}
+            {opcoesFatura.map((o) => (
+              <option key={`${o.mes}-${o.ano}`} value={`${o.mes}-${o.ano}`}>
+                {nomeMes(o.mes)}/{o.ano}
+              </option>
+            ))}
+          </select>
+          {herdado && <span className="text-xs text-muted">(herdado)</span>}
+        </div>
+
+        <div className="flex gap-3">
+          <button
+            onClick={() => setModalImportarAberto(true)}
+            className="rounded-lg border border-border px-4 py-2 text-sm text-foreground hover:bg-surface-muted"
+          >
+            Importar por mês
+          </button>
+          <button
+            onClick={exportarCsv}
+            className="flex items-center gap-2 rounded-lg border border-border px-4 py-2 text-sm text-foreground hover:bg-surface-muted"
+          >
+            <IconeCsv className="h-4 w-4" />
+            Baixar CSV
+          </button>
+          <button
+            onClick={() => setModalAberto(true)}
+            aria-label="Nova Compra"
+            title="Nova Compra"
+            className="rounded-lg bg-amber-500 px-4 py-2 text-sm font-medium text-white hover:bg-amber-600"
+          >
+            +
+          </button>
+        </div>
       </div>
 
       {error && <p className="text-sm text-red-400">{error}</p>}

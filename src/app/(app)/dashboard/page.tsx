@@ -5,11 +5,12 @@ import { useMesAno } from '@/context/MesAnoContext'
 import { useRecebimentos } from '@/hooks/useRecebimentos'
 import { useGastosFixos } from '@/hooks/useGastosFixos'
 import { useCartao } from '@/hooks/useCartao'
+import { useFaturaCartao } from '@/hooks/useFaturaCartao'
 import { useGastosGerais } from '@/hooks/useGastosGerais'
 import { useHistoricoMensal } from '@/hooks/useHistoricoMensal'
 import { useMetasOrcamento } from '@/hooks/useMetasOrcamento'
 import { gerarRelatorioPdf } from '@/lib/relatorioPdf'
-import { mesSeguinte, nomeMes } from '@/lib/utils'
+import { nomeMes } from '@/lib/utils'
 import { ResumoCards } from '@/components/dashboard/ResumoCards'
 import { GastosPorTipo, GastoPorTipoLinha } from '@/components/dashboard/GastosPorTipo'
 import { GraficoDonut } from '@/components/dashboard/GraficoDonut'
@@ -21,15 +22,19 @@ export default function DashboardPage() {
   const { total: totalRecebimentos } = useRecebimentos(mes, ano)
   const { gastos: gastosFixos, total: totalFixos } = useGastosFixos(mes, ano)
   const { compras: cartao, total: totalCartao } = useCartao(mes, ano)
-  const cartaoFatura = mesSeguinte(mes, ano)
-  const { compras: cartaoDoMesSeguinte } = useCartao(cartaoFatura.mes, cartaoFatura.ano)
+  const { mesPagamento, anoPagamento } = useFaturaCartao(mes, ano)
   const { gastos: gastosGerais, total: totalGerais } = useGastosGerais(mes, ano)
   const { historico, loading: loadingHistorico } = useHistoricoMensal(mes, ano, 6)
   const { metas } = useMetasOrcamento()
 
-  const notaCartao = `as informações de cartão de crédito são da fatura que será paga em ${nomeMes(cartaoFatura.mes)}${
-    cartaoFatura.ano !== ano ? `/${cartaoFatura.ano}` : ''
-  }`
+  const notaCartao =
+    mesPagamento !== null && anoPagamento !== null
+      ? `as informações de cartão de crédito são da fatura que será paga em ${nomeMes(mesPagamento)}${
+          anoPagamento !== ano ? `/${anoPagamento}` : ''
+        }`
+      : undefined
+
+  const faturaNaoDirecionada = cartao.length > 0 && mesPagamento === null
 
   const gastosPorTipo = useMemo<GastoPorTipoLinha[]>(() => {
     const mapa = new Map<string, GastoPorTipoLinha>()
@@ -46,14 +51,14 @@ export default function DashboardPage() {
     }
 
     gastosFixos.forEach((g) => adicionar(g.tipo_gasto_id, g.tipo_gasto?.nome, g.tipo_gasto?.cor, g.valor))
-    cartaoDoMesSeguinte.forEach((c) => adicionar(c.tipo_gasto_id, c.tipo_gasto?.nome, c.tipo_gasto?.cor, c.valor))
+    cartao.forEach((c) => adicionar(c.tipo_gasto_id, c.tipo_gasto?.nome, c.tipo_gasto?.cor, c.valor))
     gastosGerais.forEach((g) => adicionar(g.tipo_gasto_id, g.tipo_gasto?.nome, g.tipo_gasto?.cor, g.valor))
 
     return Array.from(mapa.values()).map((linha) => ({
       ...linha,
       meta: metas.find((m) => m.tipo_gasto_id === linha.tipoId)?.valor,
     }))
-  }, [gastosFixos, cartaoDoMesSeguinte, gastosGerais, metas])
+  }, [gastosFixos, cartao, gastosGerais, metas])
 
   const parcelasTerminando = cartao.filter((c) => c.qtd_parcelas - c.parcelaAtual <= 1)
 
@@ -91,6 +96,14 @@ export default function DashboardPage() {
             </span>
           ))}{' '}
           {parcelasTerminando.length === 1 ? 'está terminando' : 'estão terminando'} em breve.
+        </div>
+      )}
+
+      {faturaNaoDirecionada && (
+        <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm text-amber-400">
+          <span className="font-medium">Atenção: </span>
+          Os gastos em cartão de crédito do mês atual não foram direcionados a serem pagos em
+          nenhum mês. Defina o mês de pagamento na tela de Cartão de Crédito.
         </div>
       )}
 
