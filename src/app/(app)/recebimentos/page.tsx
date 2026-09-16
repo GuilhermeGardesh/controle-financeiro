@@ -7,8 +7,10 @@ import { useRecebimentos } from '@/hooks/useRecebimentos'
 import { Modal } from '@/components/shared/Modal'
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog'
 import { ImportarMesModal } from '@/components/shared/ImportarMesModal'
+import { IconeCsv } from '@/components/shared/IconeCsv'
 import { RecebimentoForm } from '@/components/forms/RecebimentoForm'
-import { formatCurrency } from '@/lib/utils'
+import { formatCurrency, nomeMes } from '@/lib/utils'
+import { baixarCsv, formatarNumeroCsv } from '@/lib/csv'
 
 export default function RecebimentosPage() {
   const { mes, ano } = useMesAno()
@@ -18,6 +20,20 @@ export default function RecebimentosPage() {
   const [modalImportarAberto, setModalImportarAberto] = useState(false)
   const [idParaExcluir, setIdParaExcluir] = useState<string | null>(null)
 
+  function exportarCsv() {
+    const linhas = recebimentos.map((r) => [
+      r.nome,
+      r.tipo_entrada?.nome ?? '',
+      formatarNumeroCsv(r.valor),
+    ])
+    linhas.push(['Total', '', formatarNumeroCsv(total)])
+    baixarCsv(
+      `recebimentos-${nomeMes(mes).toLowerCase()}-${ano}.csv`,
+      ['Nome', 'Tipo de Entrada', 'Valor'],
+      linhas
+    )
+  }
+
   return (
     <div className="flex flex-col gap-4">
       <div className="flex justify-end gap-3">
@@ -26,6 +42,13 @@ export default function RecebimentosPage() {
           className="rounded-lg border border-border px-4 py-2 text-sm text-foreground hover:bg-surface-muted"
         >
           Importar por mês
+        </button>
+        <button
+          onClick={exportarCsv}
+          className="flex items-center gap-2 rounded-lg border border-border px-4 py-2 text-sm text-foreground hover:bg-surface-muted"
+        >
+          <IconeCsv className="h-4 w-4" />
+          Baixar CSV
         </button>
         <button
           onClick={() => setModalAberto(true)}

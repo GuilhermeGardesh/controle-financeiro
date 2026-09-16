@@ -7,8 +7,10 @@ import { useGastosFixos } from '@/hooks/useGastosFixos'
 import { Modal } from '@/components/shared/Modal'
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog'
 import { ImportarMesModal } from '@/components/shared/ImportarMesModal'
+import { IconeCsv } from '@/components/shared/IconeCsv'
 import { GastoFixoForm } from '@/components/forms/GastoFixoForm'
-import { formatCurrency } from '@/lib/utils'
+import { formatCurrency, nomeMes } from '@/lib/utils'
+import { baixarCsv, formatarNumeroCsv } from '@/lib/csv'
 
 export default function GastosFixosPage() {
   const { mes, ano } = useMesAno()
@@ -19,6 +21,21 @@ export default function GastosFixosPage() {
   const [idParaDesativar, setIdParaDesativar] = useState<string | null>(null)
   const [editandoId, setEditandoId] = useState<string | null>(null)
   const [valorEditado, setValorEditado] = useState('')
+
+  function exportarCsv() {
+    const linhas = gastos.map((g) => [
+      g.nome,
+      g.tipo_gasto?.nome ?? '',
+      formatarNumeroCsv(g.valor),
+      g.herdado ? 'Sim' : 'Não',
+    ])
+    linhas.push(['Total', '', formatarNumeroCsv(total), ''])
+    baixarCsv(
+      `gastos-fixos-${nomeMes(mes).toLowerCase()}-${ano}.csv`,
+      ['Nome', 'Tipo', 'Valor', 'Herdado'],
+      linhas
+    )
+  }
 
   function iniciarEdicao(id: string, valorAtual: number) {
     setEditandoId(id)
@@ -39,6 +56,13 @@ export default function GastosFixosPage() {
           className="rounded-lg border border-border px-4 py-2 text-sm text-foreground hover:bg-surface-muted"
         >
           Importar por mês
+        </button>
+        <button
+          onClick={exportarCsv}
+          className="flex items-center gap-2 rounded-lg border border-border px-4 py-2 text-sm text-foreground hover:bg-surface-muted"
+        >
+          <IconeCsv className="h-4 w-4" />
+          Baixar CSV
         </button>
         <button
           onClick={() => setModalAberto(true)}

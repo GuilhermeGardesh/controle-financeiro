@@ -7,8 +7,10 @@ import { useGastosGerais } from '@/hooks/useGastosGerais'
 import { Modal } from '@/components/shared/Modal'
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog'
 import { ImportarMesModal } from '@/components/shared/ImportarMesModal'
+import { IconeCsv } from '@/components/shared/IconeCsv'
 import { GastoGeralForm } from '@/components/forms/GastoGeralForm'
-import { formatCurrency } from '@/lib/utils'
+import { formatCurrency, nomeMes } from '@/lib/utils'
+import { baixarCsv, formatarNumeroCsv } from '@/lib/csv'
 
 export default function GastosGeraisPage() {
   const { mes, ano } = useMesAno()
@@ -18,6 +20,20 @@ export default function GastosGeraisPage() {
   const [modalImportarAberto, setModalImportarAberto] = useState(false)
   const [idParaExcluir, setIdParaExcluir] = useState<string | null>(null)
 
+  function exportarCsv() {
+    const linhas = gastos.map((g) => [
+      g.nome,
+      g.tipo_gasto?.nome ?? '',
+      formatarNumeroCsv(g.valor),
+    ])
+    linhas.push(['Total', '', formatarNumeroCsv(total)])
+    baixarCsv(
+      `gastos-gerais-${nomeMes(mes).toLowerCase()}-${ano}.csv`,
+      ['Nome', 'Tipo', 'Valor'],
+      linhas
+    )
+  }
+
   return (
     <div className="flex flex-col gap-4">
       <div className="flex justify-end gap-3">
@@ -26,6 +42,13 @@ export default function GastosGeraisPage() {
           className="rounded-lg border border-border px-4 py-2 text-sm text-foreground hover:bg-surface-muted"
         >
           Importar por mês
+        </button>
+        <button
+          onClick={exportarCsv}
+          className="flex items-center gap-2 rounded-lg border border-border px-4 py-2 text-sm text-foreground hover:bg-surface-muted"
+        >
+          <IconeCsv className="h-4 w-4" />
+          Baixar CSV
         </button>
         <button
           onClick={() => setModalAberto(true)}
